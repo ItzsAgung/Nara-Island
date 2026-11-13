@@ -1,0 +1,78 @@
+{
+  "name": "shuzu-island",
+  "version": "0.5.2",
+  "description": "Shuzu Island untuk Windows: media, lirik, HUD volume/kecerahan, widget, pomodoro, to-do, air, kalender",
+  "author": "Shuzu Island",
+  "updater": {
+    "repo": "OWNER/REPO"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.shuzu.island",
+    "productName": "Shuzu Island",
+    "copyright": "Shuzu Island",
+    "directories": {
+      "output": "dist"
+    },
+    "compression": "maximum",
+    "files": [
+      "main.js",
+      "preload.js",
+      "island.html",
+      "island.css",
+      "island.js",
+      "settings.html",
+      "settings.css",
+      "settings.js",
+      "updater.js",
+      "widgets.js",
+      "liquid.js",
+      "icons.js",
+      "media.ps1",
+      "sys.ps1",
+      "icon.png",
+      "icon.ico",
+      "mascot.png",
+      "package.json",
+      "notif.ps1",
+      "fullscreen.ps1"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Shuzu-Island-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Shuzu Island",
+      "artifactName": "Shuzu-Island-Setup-${version}.${ext}"
+    }
+  }
+}

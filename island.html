@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Island</title>
+<link rel="stylesheet" href="island.css"></head>
+<body data-t="blue">
+<div id="stage">
+ <div id="backdrop" aria-hidden="true"></div>
+ <div id="island">
+  <div id="hit"></div>
+  <div id="clip">
+   <div id="tint"></div>
+
+   <!-- pill kecil -->
+   <div class="p on" id="p-idle"><span class="rw" data-ring></span><span id="clk"></span><span id="pc"></span><span class="eq"><i></i><i></i><i></i></span></div>
+   <div class="p" id="p-txt"><span id="ti"></span><span id="tx"></span></div>
+   <div class="p" id="p-mas"><img class="mas" src="mascot.png" alt="" draggable="false"></div>
+   <div class="p" id="p-ntf"></div>
+   <div class="p" id="p-chg"><span id="chgIc"></span><span id="chgTx"></span></div>
+
+   <div class="p" id="p-hud" data-k="vol">
+    <span id="hIc">
+     <svg id="hVol" data-lv="3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path class="sp" d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor" stroke-width="1.4"/>
+      <path class="w w1" d="M15.6 9.6a3.6 3.6 0 0 1 0 4.8"/><path class="w w2" d="M18 7.3a7 7 0 0 1 0 9.4"/><path class="w w3" d="M20.3 5a10.2 10.2 0 0 1 0 14"/>
+      <path class="xx" d="M16.2 9.2l5 5.6M21.2 9.2l-5 5.6"/>
+     </svg>
+     <svg id="hSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <g id="hRays"><circle id="hCore" cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>
+       <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></g>
+     </svg>
+    </span>
+    <div class="hbar"><i id="hFill"></i></div>
+   </div>
+
+   <!-- island terbuka -->
+   <div id="exp">
+    <div id="top"><div id="dock"></div><button id="gear"></button></div>
+    <div id="hdr"><span class="mid"><span class="rw" data-ring></span><span id="dt"></span><b id="clk2"></b></span><span class="stt" id="stt" hidden><span class="sm" id="sCpu"><b>CPU</b><span class="sb"><i></i></span><em>0%</em></span><span class="sm" id="sRam"><b>RAM</b><span class="sb"><i></i></span><em>0%</em></span></span><span class="eq"><i></i><i></i><i></i></span></div>
+    <button class="nav l" id="navL"></button><button class="nav r" id="navR"></button>
+
+    <section class="page home" data-p="home">
+     <div class="hm-cat"><img src="mascot.png" alt="" draggable="false"></div>
+     <div class="hm-mid">
+      <div class="hm-greet mu" id="hGreet"></div>
+      <div class="hm-time" id="hTime">00:00</div>
+      <div class="hm-date mu" id="hDate"></div>
+      <button class="hm-tg" id="hShrink"><i class="sw"><b></b></i><span>Auto-shrink</span></button>
+     </div>
+     <div class="hm-cards">
+      <button class="hm-card" id="hcFocus"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
+      <button class="hm-card" id="hcTask"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
+      <button class="hm-card" id="hcWater"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
+     </div>
+    </section>
+
+    <section class="page music" data-p="music">
+     <div class="lc">
+      <div class="art" id="art"></div>
+      <div class="mt"><div class="tt" id="tt"></div><div class="ar" id="ar"></div><div class="ml" id="ml"><span id="mlt"></span></div></div>
+      <div class="prog"><span id="el">00:00</span><div class="bar" id="bar"><i id="fill"></i></div><span id="rm">-00:00</span></div>
+      <div class="ctl"><button class="sm" id="bLy"></button><div class="mid"><button id="bPrev"></button><button class="pp" id="bPlay"></button><button id="bNext"></button></div><span class="sm"></span></div>
+     </div>
+     <div class="lv"></div>
+     <div class="lyr"><div id="ly"></div></div>
+    </section>
+
+    <section class="page pomo" data-p="pomodoro">
+     <div class="pl"><div class="mu" id="pLabel"></div><div class="big" id="pTime">25:00</div><div class="row"><b id="pMin"></b><span id="pState"></span></div><div class="bar pu"><i id="pFill"></i></div></div>
+     <div class="vd"></div>
+     <div class="pr"><div class="top"><span class="mu" id="pRound"></span><span class="btns"><button class="start" id="pGo"></button><button class="rst" id="pRst"></button></span></div><div class="segs" id="segs"></div><div class="mu" id="pTot"></div></div>
+    </section>
+
+    <section class="page todo" data-p="todo">
+     <div class="tl" id="tList"></div>
+     <div class="vd"></div>
+     <div class="tr"><div class="todo-head"><div class="todo-kicker">Todo<span>List</span></div><div class="todo-count" id="todoCount">0/0</div><div class="todo-sub" id="todoSub">Task Done Today</div></div><div class="mu" id="tSum" hidden></div><div class="tbtns"><button class="chip" id="tEdit"></button><button class="chip pri" id="tAdd"></button><button class="chip fin" id="tDone" hidden></button></div><input id="tIn" maxlength="80" hidden></div>
+    </section>
+
+    <section class="page water" data-p="water">
+     <div class="wl">
+      <div class="wh"><span class="wt"><i class="wti" id="wIc"></i><b id="wT1"></b> <em id="wT2"></em></span><span class="wbt"><button class="wbell" id="wBell"><i class="kn" id="wKn"></i></button><button class="wgear" id="wSetBtn"></button></span></div>
+      <div class="big"><span id="wMl">0.0</span><small id="wGoal"></small></div>
+      <div class="wmeta" id="wMeta"></div>
+      <div class="bar bl"><i id="wFill"></i></div>
+      <div class="wr"><button class="chip pri" id="wAdd"></button><button class="chip" id="wAdd2"></button><button class="chip" id="wAdd3"></button><button class="chip" id="wAdd4"></button><button class="rst" id="wUndo"></button></div>
+     </div>
+     <div class="wset" id="wSet" hidden>
+       <div class="ws-t"><span class="wt-l" id="wSetIc"><span id="wSetGl"></span><span class="ws-goal" id="wSetGoalTx">0 / 0 ml</span></span><button class="ws-x" id="wSetX"></button></div>
+       <div class="ws-grid">
+        <label id="lblGoal">Target (ml)<input id="wGoalIn" type="number" min="500" max="10000" step="50"></label>
+        <label id="lblFrom">Ingatkan dari<input id="wFromIn" type="time"></label>
+        <label id="lblTo">Sampai jam<input id="wToIn" type="time"></label>
+        <label id="lblInt">Jeda (menit)<input id="wIntIn" type="number" min="0" max="240" step="5"></label>
+       </div>
+       <div class="ws-b"><button class="chip pri" id="wSetSave">Simpan</button><button class="chip" id="wSetCancel">Batal</button></div>
+      </div>
+      <div class="wg">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+       <defs><linearGradient id="wgGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs>
+       <circle class="wtrk" cx="60" cy="60" r="48" transform="rotate(135 60 60)"/>
+       <circle class="wprg" id="wArc" cx="60" cy="60" r="48" transform="rotate(135 60 60)" stroke="url(#wgGrad)"/>
+       <g class="wknob" id="wKnob"><circle cx="108" cy="60" r="5.5"/></g>
+      </svg>
+      <div class="wc"><div><b id="wPct">0</b><small>%</small></div><span id="wCups"></span></div>
+     </div>
+    </section>
+
+    <section class="page cal" data-p="calendar">
+     <div class="cd"><div class="mu" id="cW"></div><div class="big" id="cD"></div><div class="mu" id="cM"></div></div>
+     <div class="vd"></div>
+     <div class="cg" id="cG"></div>
+    </section>
+
+    <section class="page widgets" data-p="widgets">
+     <div class="wgc" id="wgL"></div>
+     <div class="vd"></div>
+     <div class="wgc" id="wgR"></div>
+    </section>
+
+    <div id="dots"></div>
+   </div>
+   <div id="ntfo" hidden></div>
+
+  </div>
+ </div>
+
+ <!-- v5.1: kartu cover melayang. Bisa digeser ke mana saja; cover di atas, panel player (judul, durasi, kontrol) di bawahnya.
+      v5.2: lirik mini di bawah artis, tombol lirik (kartu melebar + panel lirik di kanan), dan pegangan di tepi kiri/kanan buat memperbesar/memperkecil -->
+ <div id="cvc" aria-hidden="true">
+  <div id="cvFr">
+    <div id="cvArt"><div id="cvImg"></div></div>
+    <div id="cvPl">
+     <div class="cvt"><div id="cvTt"></div><div id="cvAr"></div><div id="cvMl" title="Lirik"><span id="cvMlT"></span></div></div>
+     <div class="cvprog"><span id="cvEl">00:00</span><div class="cvbar" id="cvBar"><i id="cvFill"></i></div><span id="cvRm">-00:00</span></div>
+     <div class="cvctl"><button class="cvly" id="cvLyB" title="Lirik"></button><button id="cvPrev"></button><button class="pp" id="cvPlay"></button><button id="cvNext"></button></div>
+    </div>
+  </div>
+  <div id="cvLyP"><div id="cvLyIn"><div id="cvLyL"></div></div></div>
+  <div class="cvrz l" id="cvRzL" title="Tarik buat ubah ukuran (klik dua kali = normal)"></div>
+  <div class="cvrz r" id="cvRzR" title="Tarik buat ubah ukuran (klik dua kali = normal)"></div>
+ </div>
+</div>
+<script src="icons.js"></script>
+<script src="widgets.js"></script>
+<script src="liquid.js"></script>
+<script src="island.js"></script>
+</body></html>
