@@ -32,7 +32,15 @@ function sunPos(jd){
     L=fixA(q+1.915*sin(g)+0.020*sin(2*g)),e=23.439-0.00000036*d,RA=fixH(atan2(cos(e)*sin(L),cos(L))/15);
   return{decl:asin(sin(e)*sin(L)),eqt:q/15-RA};
 }
+const PT_CACHE=new Map();                              // v0.5.4: hasil sama sepanjang hari -> hitung sekali (objek hasil nggak boleh diubah pemanggil)
 function prayerTimes(date,lat,lng){
+  const key=date.getFullYear()+'-'+date.getMonth()+'-'+date.getDate()+'|'+lat+'|'+lng,hit=PT_CACHE.get(key);
+  if(hit)return hit;
+  const r=prayerTimesCalc(date,lat,lng);
+  if(PT_CACHE.size>12)PT_CACHE.delete(PT_CACHE.keys().next().value);
+  PT_CACHE.set(key,r);return r;
+}
+function prayerTimesCalc(date,lat,lng){
   const y=date.getFullYear(),m=date.getMonth(),dd=date.getDate(),tz=-new Date(y,m,dd,12).getTimezoneOffset()/60;
   const sp=sunPos(julian(y,m+1,dd)-lng/360+0.5),decl=sp.decl,noon=12+tz-lng/15-sp.eqt;
   const T=a=>{const c=(-sin(a)-sin(decl)*sin(lat))/(cos(decl)*cos(lat));return Math.abs(c)>1?NaN:acos(c)/15};
@@ -61,6 +69,15 @@ function moonSvg(m){
   return `<svg class="wmo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2b2b31"/>`
     +`<path d="M20 3A17 17 0 0 ${wax?1:0} 20 37A${rx} 17 0 0 ${wax===cres?0:1} 20 3z" fill="#f3efe2"/></svg>`;
 }
+
+/* ---------- v0.5.4: waktu di zona lain tanpa membuat Intl.DateTimeFormat baru tiap render ---------- */
+const TZF=new Map();
+// sama persis dengan date.toLocaleString('en-US',{timeZone:z}) (z kosong = zona lokal)
+const tzStr=(d,z)=>{
+  let f=TZF.get(z||'');
+  if(!f){f=new Intl.DateTimeFormat('en-US',z?{timeZone:z,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}:{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});TZF.set(z||'',f)}
+  return f.format(d);
+};
 
 /* ---------- teks ---------- */
 const T={
@@ -110,11 +127,11 @@ const R={
     +`<div class="wbars">${vals.map((v,i)=>`<i class="${i===6?'t':v?'f':''}" style="height:${Math.max(14,v/mx*100)}%"></i>`).join('')}</div>`;
  },
  world(x,t){
-  const nm=z=>(CITIES.find(c=>c[0]===z)||[z,z])[1],loc=new Date(x.now.toLocaleString('en-US'));
+  const nm=z=>(CITIES.find(c=>c[0]===z)||[z,z])[1],loc=new Date(tzStr(x.now));
   const row=(z,i)=>{
     let tm='--:--',df='';
     try{
-      const there=new Date(x.now.toLocaleString('en-US',{timeZone:z})),diff=Math.round((there-loc)/60000);
+      const there=new Date(tzStr(x.now,z)),diff=Math.round((there-loc)/60000);
       tm=pad(there.getHours())+':'+pad(there.getMinutes());
       df=diff===0?'':(diff>0?'+':'−')+(Math.abs(diff)/60).toFixed(Math.abs(diff)%60?1:0).replace('.0','')+' '+t.h;
     }catch{}
@@ -144,8 +161,30 @@ const R={
     +`<div class="wsub">${esc(name)}</div><div class="wsub">${tg.toLocaleDateString(t.lang,{day:'numeric',month:'short',year:'numeric'})}</div>`;
  }
 };
+/* ---------- V0.5.3: kartu ringkas buat Home: [judul, keterangan] ---------- */
+const CARDS=['focus','task','water','week','prayer','focusDay','world','battery','moon','countdown','none'];
+const C={
+ week(x,t){const n=x.todos.length,left=x.todos.filter(v=>!v.d).length;return [t.week,n?(left?t.left(left):t.allDone):t.noTasks]},
+ prayer(x,t){const p=nextPrayer(x.now,x.cfg.prayer.city);return [t[p.key]+' · '+hhmm(p.at),t.in+' '+hm((p.at-x.now)/60000,t)+' · '+p.city]},
+ focusDay(x,t){return [t.focus,x.plog.min+' '+t.min+' · '+x.plog.sessions+' '+t.sessions]},
+ world(x,t){
+  const nm=z=>(CITIES.find(c=>c[0]===z)||[z,z])[1],at=z=>{try{const d=new Date(tzStr(x.now,z));return pad(d.getHours())+':'+pad(d.getMinutes())}catch{return '--:--'}};
+  return [nm(x.cfg.world.a)+' · '+at(x.cfg.world.a),nm(x.cfg.world.b)+' · '+at(x.cfg.world.b)];
+ },
+ battery(x,t){const b=x.sys&&x.sys.bat;if(!b||!b.has)return [t.battery,t.noBat];return [b.pct+'%',(b.chg?t.charging:t.onBat)+(b.min>0?' · '+hm(b.min,t)+' '+t.leftT:'')]},
+ moon(x,t){const m=moon(x.now);return [t.phases[m.idx],Math.round(m.ill*100)+'% '+t.lit]},
+ countdown(x,t){
+  const n=x.now,t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let tg=null;const s=x.cfg.countdown.date;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s||'')){const [y,m,d]=s.split('-').map(Number);tg=new Date(y,m-1,d)}
+  if(!tg||isNaN(tg))tg=new Date(n.getFullYear()+1,0,1);
+  const days=Math.round((tg-t0)/864e5);return [days<0?t.passed:days+' '+t.days,x.cfg.countdown.name||t.newYear];
+ }
+};
+const card=(id,x)=>{const t=T[x.cfg.lang]||T.id;return C[id]?C[id](x,t):['','']};
+const cardName=(id,lang)=>{const t=T[lang]||T.id;return id==='focusDay'?t.focus:t[id]||id};
+
 const render=(id,x)=>{const t=T[x.cfg.lang]||T.id;return R[id]?R[id](x,t):''};
 
-return{LIST,CITIES,PCITIES,render,prayerTimes,nextPrayer,moon,SYN};
+return{LIST,CITIES,PCITIES,CARDS,render,card,cardName,prayerTimes,nextPrayer,moon,SYN};
 })();
 if(typeof module!=='undefined')module.exports=WG;

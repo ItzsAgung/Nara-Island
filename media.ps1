@@ -44,7 +44,7 @@ function ParentGone{
 # ambil perintah yang ditulis Electron ke file, lalu hapus filenya
 function ReadCmds{
   try{
-    if(-not $CmdFile -or -not (Test-Path -LiteralPath $CmdFile)){return @()}
+    if(-not $CmdFile -or -not [System.IO.File]::Exists($CmdFile)){return @()}      # v0.5.4: dipanggil ~10x/detik saat lagu diputar; File.Exists jauh lebih ringan daripada cmdlet Test-Path
     $tmp=$CmdFile+'.p'
     Move-Item -LiteralPath $CmdFile -Destination $tmp -Force -ErrorAction Stop
     $t=Get-Content -LiteralPath $tmp -Raw
@@ -95,11 +95,13 @@ function Thumb($pr){
     $b=$null
     try{
       $sz=[int64]$st.Size
-      if($sz -le 0){$script:artWhy='stream thumbnail masih kosong';return ''}
-      if($sz -gt 3000000){$script:artWhy="gambar terlalu besar ($sz byte)";return ''}
+      if($sz -gt 4000000){$script:artWhy="gambar terlalu besar ($sz byte)";return ''}
+      # V0.5.2: dibaca sampai habis (batas 4 MB), nggak lagi menolak kalau Size dilaporkan 0 (beberapa browser begitu)
       $ns=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($st)
       $ms=New-Object System.IO.MemoryStream
-      $ns.CopyTo($ms);$b=$ms.ToArray()
+      $buf=New-Object byte[] 65536
+      while(($rd=$ns.Read($buf,0,$buf.Length)) -gt 0){$ms.Write($buf,0,$rd);if($ms.Length -gt 4000000){$script:artWhy='gambar terlalu besar';return ''}}
+      $b=$ms.ToArray()
     }finally{try{$st.Dispose()}catch{}}
     if($b -and $b.Length -gt 0){return [Convert]::ToBase64String($b)}
     $script:artWhy='hasil baca 0 byte'
@@ -155,7 +157,7 @@ while($true){
         $o.pos=[math]::Round([math]::Max(0,$pos),1)
         $o.key=$o.title+'|'+$o.artist
         if($o.key -ne $lastKey){$lastKey=$o.key;$tries=0;$artFor=''}
-        if(-not $Diag -and $pr -and $artFor -ne $o.key -and $tries -lt 30){   # cover dikirim sekali per lagu, dicoba sampai ~25 detik (YouTube sering telat ngasih)
+        if(-not $Diag -and $pr -and $artFor -ne $o.key -and ($tries -lt 30 -or ($tries -lt 60 -and $tick % 80 -eq 0))){   # cover dikirim sekali per lagu, dicoba sampai ~25 detik (YouTube sering telat ngasih)
           $tries++;$a=Thumb $pr
           if($a){$o['art']=$a;$artFor=$o.key;Err ("cover ok: $([int]($a.Length*3/4)) byte (percobaan $tries)")}
           elseif($script:artWhy -ne $lastWhy){$lastWhy=$script:artWhy;Err ("cover belum ada: $($script:artWhy) (percobaan $tries)")}

@@ -18,13 +18,15 @@ const SECTIONS=[
   {title:'Startup',rows:[toggle('autostart','Start with Windows')]},
   {title:'Notch',rows:[
     seg('scale','Size','Scales the whole island',[['auto','Auto'],['100','100%'],['115','115%'],['130','130%'],['150','150%']],{wide:true}),
-    toggle('minimal','Minimal notch','A smaller pill when nothing is playing'),
     toggle('autoShrink','Auto-shrink','Shrinks when the cursor is away, back to normal on hover, opens on click'),
     toggle('mascot','Mascot','A little friend that lives in the notch'),
     step('idleSec','Mascot shows after','When nothing is playing',10,600,10,v=>v+' s',{if:c=>c.mascot}),
     seg('theme','Theme','Calendar, widgets and highlights',[['blue','Blue & White'],['red','Red & White'],['pink','Pink & White'],['custom','Custom']],{wide:true}),
-    field('customColor','Custom color','Drag on the wheel. Toward the middle = darker',  'wheel',{wide:true,if:c=>c.theme==='custom'})]},
-  {title:'Language',rows:[seg('lang','Island language','Dates and labels shown on the island',[['id','Indonesia'],['en','English']])]},
+    seg('customMode','Custom style','Solid = one color + white. Two colors and Gradient use both colors you pick',[['solid','Solid'],['duo','Two colors'],['gradient','Gradient']],{wide:true,if:c=>c.theme==='custom'}),
+    field('customPv','Preview',null,'themepv',{wide:true,if:c=>c.theme==='custom'}),
+    field('customColor','Color 1','Drag on the wheel. Toward the middle = darker',  'wheel',{wide:true,if:c=>c.theme==='custom'}),
+    field('customColor2','Color 2','Second color of the pair or the gradient',  'wheel',{wide:true,if:c=>c.theme==='custom'&&c.customMode!=='solid'})]},
+  {title:'Language',rows:[seg('lang','Island language','Auto follows the Windows display language (Indonesian or English). Dates and labels shown on the island',[['auto','Auto (system)'],['id','Indonesia'],['en','English']])]},
   {title:'Notifications',rows:[toggle('notifications','Windows notifications','Messages and alerts from your apps (WhatsApp, Chrome, Outlook, ...) pop up in the notch. Test and fix access in About > Diagnostics')]},
   {title:'Sounds',rows:[toggle('sounds','Reminder sounds','Chimes for Pomodoro, Water and notifications')]}]},
 
@@ -37,11 +39,11 @@ const SECTIONS=[
   {title:'Notch style',custom:'style'},
   {title:'Glass',rows:[
     toggle('glass','Glass','Clear liquid glass: see-through with bright, light-bending edges'),
-    toggle('liquid','Real refraction','Captures the screen behind the island and bends it like real glass. Also hides the island from screen recordings',{if:c=>c.glass}),
+    toggle('liquid','Real refraction','Real-time capture of the screen behind the island, bent like real glass (follows videos and moving windows). Uses more GPU and RAM while on. Also hides the island from screen recordings',{if:c=>c.glass}),
     step('tint','Glass tint','How dark the glass is',0,90,5,v=>v+'%',{if:c=>c.glass}),
     toggle('coverTheme','Cover colors','Press the lyrics button (quote icon) on the music page to color the whole open island (Home, Water, To-do, etc.) with the album art colors. Press it again for plain black')]},
   {title:'Window',rows:[
-    toggle('alwaysOnTop','Always on top','Keep Shuzu Island above other apps'),
+    toggle('alwaysOnTop','Always on top','Keep Nara-Island above other apps'),
     toggle('hideFullscreen','Hide in full screen','Hide the island while another app is fullscreen')]},
   {title:'Notch',rows:[
     seg('openOn','Open the notch',null,[['hover','Hover'],['click','Click']],{if:c=>!c.autoShrink}),
@@ -60,6 +62,7 @@ const SECTIONS=[
 
  {id:'widgets',name:'Widgets',ic:'grid',bg:'#0a84ff',groups:[
   {title:'Choose widgets',custom:'wpick',if:c=>c.pages.widgets!==false},
+  {title:'Home cards',custom:'hpick',if:c=>c.pages.home!==false},
   {title:'Options',rows:[
     list('world.a','World clock, first city',null,WG.CITIES),
     list('world.b','World clock, second city',null,WG.CITIES),
@@ -68,7 +71,7 @@ const SECTIONS=[
     field('countdown.date','Countdown date','Leave empty for the next 1 January','date')]},
   {title:'Pages in the notch',rows:[
     toggle('pages.home','Home','Greeting, clock and quick actions'),toggle('pages.music','Music'),toggle('pages.pomodoro','Pomodoro'),toggle('pages.todo','To-do'),toggle('pages.water','Water'),
-    toggle('pages.calendar','Calendar'),toggle('pages.widgets','Widgets','Two widgets of your choice')]}],
+    toggle('pages.calendar','Calendar'),toggle('pages.widgets','Widgets','Two widgets of your choice'),toggle('pages.shelf','Shelf','Drop files here, drag them out anytime')]}],
   note:'Switch pages with the tabs at the top, the dots, the arrows, or the mouse wheel while the notch is open.'},
 
  {id:'todo',name:'To-do',ic:'todo',bg:'#30d158',custom:'todo'},
@@ -88,7 +91,14 @@ const SECTIONS=[
   {title:'Daily goal',rows:[
     step('water.goal','Goal',null,500,5000,250,v=>v+' ml'),
     step('water.glass','Glass size','Amount added with one tap',50,1000,50,v=>v+' ml')]},
-  {title:'Reminders',rows:[step('water.remind','Remind me every','Off keeps it quiet',0,240,15,v=>v?v+' min':'Off')]}]},
+  {title:'Reminders',rows:[step('water.remind','Remind me every','Off keeps it quiet',0,240,15,v=>v?v+' min':'Off'),
+    {type:'btn',t:'Test reminder',d:'Shows the drink banner now (Snooze / Drank)',label:'Test',act:()=>api.drinkTest()}]}]},
+
+ {id:'shelf',name:'Shelf',ic:'shelf',bg:'#ff9f0a',groups:[
+  {title:'Shelf',rows:[
+    toggle('pages.shelf','Shelf page','Keeps files you drop on the island so you can drag them out later'),
+    toggle('shelfDrag','Open when dragging files','Drag a file toward the top-center of the screen and the island opens on the Shelf',{if:c=>c.pages.shelf!==false})]}],
+  note:'Drop files or folders on the island to put them on the shelf (only the path is kept, nothing is copied). Click a tile to open it, right-click to copy the file, drag it out to use it anywhere. Select lets you copy or remove several at once.'},
 
  {id:'hud',name:'HUD & popups',ic:'bell',bg:'#32ade6',groups:[
   {title:'System HUD',rows:[
@@ -114,6 +124,12 @@ $('#x').onclick=()=>api.closeSelf();
 
 /* ---------- warna (buat color wheel tema Custom) ---------- */
 let wheelDrag=false;                                   // lagi geser di wheel: jangan gambar ulang halaman
+const pvOv={};                                         // V0.5.3: warna yang lagi digeser, buat pratinjau langsung
+function themePv(){                                    // gaya tema Custom: Solid / Two colors / Gradient
+  const c1=pvOv.customColor||cfg.customColor||'#bf5af2',c2=pvOv.customColor2||cfg.customColor2||'#5ac8fa',m=cfg.customMode||'solid';
+  return m==='gradient'?`linear-gradient(135deg,${c1},${c2})`:m==='duo'?`linear-gradient(90deg,${c1} 50%,${c2} 50%)`:`linear-gradient(90deg,${c1},color-mix(in srgb,${c1} 78%,#000))`;
+}
+function updPv(){const e=document.querySelector('.thpv');if(e)e.style.background=themePv()}
 function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)].map(x=>Math.round(x*255))}
 function rgb2hsv(hex){
   const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
@@ -125,6 +141,7 @@ const rgb2hex=a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join('');
 
 /* ---------- kontrol ---------- */
 function control(r){
+  if(r.type==='btn'){const b=document.createElement('button');b.className='btn';b.textContent=r.label;b.onclick=()=>r.act();return b}
   const v=get(r.k);
   if(r.type==='toggle'){
     const l=document.createElement('label');l.className='sw';
@@ -155,6 +172,7 @@ function control(r){
     if(r.type==='text'){inp.maxLength=24;inp.style.width='190px'}
     inp.onchange=()=>set(r.k,inp.value.trim());return inp;
   }
+  if(r.type==='themepv'){const d=document.createElement('div');d.className='thpv';d.style.background=themePv();return d}
   if(r.type==='wheel'){
     const S=168,VMIN=.35,half=S/2;
     const box=document.createElement('div');box.className='wheelbox';
@@ -178,18 +196,19 @@ function control(r){
       mk.style.left=(half+Math.cos(a)*rad)+'px';mk.style.top=(half+Math.sin(a)*rad)+'px';
       sw.style.background=col;hx.textContent=col.toUpperCase();
     };
-    const cur0=/^#[0-9a-f]{6}$/i.test(v||'')?v:'#bf5af2',hv=rgb2hsv(cur0);
+    const cur0=/^#[0-9a-f]{6}$/i.test(v||'')?v:(r.k==='customColor2'?'#5ac8fa':'#bf5af2'),hv=rgb2hsv(cur0);
     show(hv[0],Math.max(VMIN,Math.min(1,hv[2])),cur0);
     let last=0;
     const pick=(e,final)=>{
       const b=cv.getBoundingClientRect(),dx=e.clientX-b.left-half,dy=e.clientY-b.top-half;
       const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360,val=Math.max(VMIN,Math.min(1,Math.hypot(dx,dy)/half));
       const col=rgb2hex(hsv2rgb(h,1,val));show(h,val,col);
+      pvOv[r.k]=col;updPv();
       const n=Date.now();if(final||n-last>90){last=n;set(r.k,col)}
     };
     cv.addEventListener('pointerdown',e=>{wheelDrag=true;cv.setPointerCapture(e.pointerId);pick(e,false)});
     cv.addEventListener('pointermove',e=>{if(wheelDrag)pick(e,false)});
-    const end=e=>{if(!wheelDrag)return;wheelDrag=false;pick(e,true)};
+    const end=e=>{if(!wheelDrag)return;wheelDrag=false;pick(e,true);delete pvOv[r.k]};
     cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
     return box;
   }
@@ -237,7 +256,11 @@ function fmtDiag(x){
   return L.join('\n');
 }
 
-let slot='left';
+let slot='left',hslot=0;
+const HC_TILES=[['focus','Focus timer','timer','#7d5cff'],['task','Next task','todo','#30d158'],['water','Water','drop','#0a84ff'],['week','This week','cal','#ff453a'],
+  ['prayer','Next prayer','crescent','#14a89a'],['focusDay','Focus today','timer','#bf5af2'],['world','World clock','globe','#5e5ce6'],['battery','Battery','battery','#34c759'],
+  ['moon','Moon','half','#8e8e93'],['countdown','Countdown','hourglass','#ff9f0a'],['none','Empty','x','#48484a']];
+const hcSlots=()=>{const a=Array.isArray(cfg.homeCards)?cfg.homeCards:[],d=['focus','task','water'];return [0,1,2].map(i=>HC_TILES.some(t=>t[0]===a[i])?a[i]:d[i])};
 const custom={
   wpick(){
     const w=document.createElement('div');w.className='group';
@@ -255,6 +278,25 @@ const custom={
         const other=slot==='left'?'right':'left',nw={...cfg.widgets};
         if(nw[other]===id)nw[other]=nw[slot];          // tukar kalau widget itu sudah dipakai di sisi lain
         nw[slot]=id;api.setCfg({widgets:nw});
+      };
+      grid.appendChild(b);
+    });
+    w.appendChild(grid);return w;
+  },
+  hpick(){                                             // V0.5.3: 3 kartu di halaman Home
+    const w=document.createElement('div');w.className='group';
+    const tabs=document.createElement('div');tabs.className='wtabs';
+    const sg=document.createElement('div');sg.className='seg';sg.style.width='270px';
+    [0,1,2].forEach(i=>{const b=document.createElement('button');b.textContent='Card '+(i+1);b.className=hslot===i?'on':'';b.onclick=()=>{hslot=i;draw()};sg.appendChild(b)});
+    tabs.appendChild(sg);w.appendChild(tabs);
+    const cur=hcSlots(),grid=document.createElement('div');grid.className='wgrid';
+    HC_TILES.forEach(([id,name,ic,col])=>{
+      const at=id==='none'?-1:cur.indexOf(id),b=document.createElement('button');b.className='wcard'+(cur[hslot]===id?' on':'');
+      b.innerHTML=`<span class="wi" style="--c:${col}">${svg(ic)}</span><span>${name}</span>${at>=0?`<i class="wb${at===hslot?'':' o'}">${at+1}</i>`:''}`;
+      b.onclick=()=>{
+        const a=[...cur],j=a.indexOf(id);
+        if(j>=0&&j!==hslot&&id!=='none')a[j]=a[hslot];  // sudah dipakai di kartu lain: tukar
+        a[hslot]=id;api.setCfg({homeCards:a});
       };
       grid.appendChild(b);
     });
@@ -300,7 +342,7 @@ const custom={
   about(){
     const w=document.createElement('div');
     const d=document.createElement('div');d.className='group about';
-    d.innerHTML='<h2>Shuzu Island</h2><p id="ver"></p><div class="upd"><div class="urow"><span id="uS"></span><button class="btn" id="uC">Check for updates</button><button class="btn pri" id="uI" hidden>Update now</button></div><div class="ubar" hidden><i></i></div><pre id="uN" hidden></pre></div><p>Click the island to open it. Use the tabs at the top, the dots, the arrows or the mouse wheel to change pages. The gear button opens these settings.</p><p>Right-click the tray icon to quit. Click it to open these settings.</p>';
+    d.innerHTML='<h2>Nara-Island</h2><p id="ver"></p><div class="upd"><div class="urow"><span id="uS"></span><button class="btn" id="uC">Check for updates</button><button class="btn pri" id="uI" hidden>Update now</button></div><div class="ubar" hidden><i></i></div><pre id="uN" hidden></pre></div><p>Click the island to open it. Use the tabs at the top, the dots, the arrows or the mouse wheel to change pages. The gear button opens these settings.</p><p>Right-click the tray icon to quit. Click it to open these settings.</p>';
     api.version().then(v=>{const e=$('#ver');if(e){e.dataset.v=v;renderUpd()}});
     d.querySelector('#uC').onclick=()=>api.updCheck();d.querySelector('#uI').onclick=()=>api.updInstall();
     const gt=document.createElement('div');gt.className='gt';gt.textContent='Diagnostics';

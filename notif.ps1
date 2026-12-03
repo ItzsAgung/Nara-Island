@@ -1,4 +1,4 @@
-﻿# Pembaca notifikasi Windows untuk Shuzu Island (v4.10).
+﻿# Pembaca notifikasi Windows untuk Nara-Island (v4.10).
 # Dua cara, dicoba berurutan:
 #  1) UserNotificationListener (API resmi Windows). Butuh izin "akses notifikasi" dari Windows.
 #  2) Cadangan: baca database notifikasi Windows milik user sendiri (%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db)

@@ -1,5 +1,5 @@
 @echo off
-rem Bikin Shuzu Island: Setup installer (.exe) DAN versi portable (.exe).
+rem Bikin Nara-Island V0.6.3: Setup installer (.exe) DAN versi portable (.exe).
 rem Dijalankan di laptop lu (yang ada Node.js), butuh internet buat download tool build.
 rem Hasilnya ada di folder "dist".
 cd /d "%~dp0"
@@ -29,8 +29,8 @@ if errorlevel 1 (
 
 echo.
 echo Selesai! Cek folder "dist":
-echo   Shuzu-Island-Setup-*.exe     = installer (pasang ke PC, ada shortcut dan uninstall)
-echo   Shuzu-Island-Portable-*.exe  = tanpa install, tinggal klik dua kali
+echo   Nara-Island-Setup-*.exe     = installer (pasang ke PC, ada shortcut dan uninstall)
+echo   Nara-Island-Portable-*.exe  = tanpa install, tinggal klik dua kali
 echo Buat update otomatis: upload file ini ke GitHub Release (lihat README).
 start "" "%~dp0dist"
 pause

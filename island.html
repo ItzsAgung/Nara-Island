@@ -12,9 +12,10 @@
    <!-- pill kecil -->
    <div class="p on" id="p-idle"><span class="rw" data-ring></span><span id="clk"></span><span id="pc"></span><span class="eq"><i></i><i></i><i></i></span></div>
    <div class="p" id="p-txt"><span id="ti"></span><span id="tx"></span></div>
-   <div class="p" id="p-mas"><img class="mas" src="mascot.png" alt="" draggable="false"></div>
+   <div class="p" id="p-mas"><div class="mas-peek" aria-hidden="true"></div></div>
    <div class="p" id="p-ntf"></div>
-   <div class="p" id="p-chg"><span id="chgIc"></span><span id="chgTx"></span></div>
+   <div class="p" id="p-drk"></div>
+   <div class="p" id="p-chg"></div>
 
    <div class="p" id="p-hud" data-k="vol">
     <span id="hIc">
@@ -38,18 +39,14 @@
     <button class="nav l" id="navL"></button><button class="nav r" id="navR"></button>
 
     <section class="page home" data-p="home">
-     <div class="hm-cat"><img src="mascot.png" alt="" draggable="false"></div>
+     <div class="hm-cat" id="hmCat" title=""><div class="mas-fx" id="masFx" aria-hidden="true"><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i></div><div class="mas-box" id="masBox"><div class="mas-in"><img src="mascot.webp" alt="" draggable="false"><i class="mas-bl"></i></div></div></div>
      <div class="hm-mid">
-      <div class="hm-greet mu" id="hGreet"></div>
+      <div class="hm-gr"><div class="hm-greet mu" id="hGreet"></div><button class="hm-ed" id="hEdit"></button></div>
       <div class="hm-time" id="hTime">00:00</div>
       <div class="hm-date mu" id="hDate"></div>
-      <button class="hm-tg" id="hShrink"><i class="sw"><b></b></i><span>Auto-shrink</span></button>
+      <div class="hm-row"><button class="hm-tg" id="hShrink"><i class="sw"><b></b></i><span>Auto-shrink</span></button><button class="hm-quit" id="hQuit"><i></i><span></span></button></div>
      </div>
-     <div class="hm-cards">
-      <button class="hm-card" id="hcFocus"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
-      <button class="hm-card" id="hcTask"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
-      <button class="hm-card" id="hcWater"><i class="ic"></i><span class="tx"><b></b><small></small></span><i class="go"></i></button>
-     </div>
+     <div class="hm-cards"><div class="hm-list" id="hmCards"></div><div class="hm-pick" id="hmPick" hidden></div></div>
     </section>
 
     <section class="page music" data-p="music">
@@ -57,7 +54,7 @@
       <div class="art" id="art"></div>
       <div class="mt"><div class="tt" id="tt"></div><div class="ar" id="ar"></div><div class="ml" id="ml"><span id="mlt"></span></div></div>
       <div class="prog"><span id="el">00:00</span><div class="bar" id="bar"><i id="fill"></i></div><span id="rm">-00:00</span></div>
-      <div class="ctl"><button class="sm" id="bLy"></button><div class="mid"><button id="bPrev"></button><button class="pp" id="bPlay"></button><button id="bNext"></button></div><span class="sm"></span></div>
+      <div class="ctl"><button class="sm" id="bLy"></button><div class="mid"><button id="bPrev"></button><button class="pp" id="bPlay"></button><button id="bNext"></button></div><button class="sm" id="bSl" title="Kecerahan &amp; volume" aria-expanded="false"></button></div>
      </div>
      <div class="lv"></div>
      <div class="lyr"><div id="ly"></div></div>
@@ -116,9 +113,25 @@
      <div class="wgc" id="wgR"></div>
     </section>
 
+    <section class="page shelf" data-p="shelf">
+     <div class="sh-head"><b class="sh-t" id="shT">Shelf</b><button class="chip sm" id="shSel"></button><span class="sh-sp"></span><button class="chip sm" id="shCopy" hidden></button><button class="chip sm red" id="shClr"></button></div>
+     <div class="sh-zone" id="shZone">
+      <div class="sh-empty" id="shEmpty"><i class="sh-ic" id="shIc"></i><b id="shE1"></b><small id="shE2"></small></div>
+      <div class="sh-list" id="shList"></div>
+     </div>
+    </section>
+
     <div id="dots"></div>
+
+    <!-- V0.5.5: panel slider di bawah island (dibuka tombol di kanan bawah halaman Musik) -->
+    <div id="sld" aria-hidden="true">
+     <div class="slr" id="slBr"><button class="sli" id="slBrI" tabindex="-1"></button><div class="slb" id="slBrB" role="slider" aria-label="Kecerahan" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="slv" id="slBrV">--</span></div>
+     <div class="slr" id="slVo"><button class="sli" id="slVoI" title="Mute"></button><div class="slb" id="slVoB" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="slv" id="slVoV">--</span></div>
+     <div class="tgr"><button class="tgb" id="slBs" data-q="bs"><i></i><span></span></button><button class="tgb" id="slAp" data-q="ap"><i></i><span></span></button></div>
+    </div>
    </div>
    <div id="ntfo" hidden></div>
+   <div id="drko" hidden></div>
 
   </div>
  </div>
@@ -126,20 +139,28 @@
  <!-- v5.1: kartu cover melayang. Bisa digeser ke mana saja; cover di atas, panel player (judul, durasi, kontrol) di bawahnya.
       v5.2: lirik mini di bawah artis, tombol lirik (kartu melebar + panel lirik di kanan), dan pegangan di tepi kiri/kanan buat memperbesar/memperkecil -->
  <div id="cvc" aria-hidden="true">
+  <div id="cvSurf"></div>
   <div id="cvFr">
     <div id="cvArt"><div id="cvImg"></div></div>
     <div id="cvPl">
      <div class="cvt"><div id="cvTt"></div><div id="cvAr"></div><div id="cvMl" title="Lirik"><span id="cvMlT"></span></div></div>
      <div class="cvprog"><span id="cvEl">00:00</span><div class="cvbar" id="cvBar"><i id="cvFill"></i></div><span id="cvRm">-00:00</span></div>
-     <div class="cvctl"><button class="cvly" id="cvLyB" title="Lirik"></button><button id="cvPrev"></button><button class="pp" id="cvPlay"></button><button id="cvNext"></button></div>
+     <div class="cvctl"><button class="cvly" id="cvLyB" title="Lirik"></button><button id="cvPrev"></button><button class="pp" id="cvPlay"></button><button id="cvNext"></button><button class="cvsl" id="cvSlB" title="Kecerahan &amp; volume" aria-expanded="false"></button></div>
     </div>
   </div>
+  <!-- V0.6: panel kecerahan & volume di bawah kontrol kartu (dibuka tombol slider di kanan baris kontrol) -->
+  <div id="cvSd" aria-hidden="true"><div class="cvsd-in">
+   <div class="slr br" id="cvSlBr"><button class="sli" id="cvSlBrI" tabindex="-1"></button><div class="slb" id="cvSlBrB" role="slider" aria-label="Kecerahan" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="slv" id="cvSlBrV">--</span></div>
+   <div class="slr vo" id="cvSlVo"><button class="sli" id="cvSlVoI" title="Mute"></button><div class="slb" id="cvSlVoB" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="slv" id="cvSlVoV">--</span></div>
+   <div class="tgr"><button class="tgb" id="cvBs" data-q="bs"><i></i><span></span></button><button class="tgb" id="cvAp" data-q="ap"><i></i><span></span></button></div>
+  </div></div>
   <div id="cvLyP"><div id="cvLyIn"><div id="cvLyL"></div></div></div>
   <div class="cvrz l" id="cvRzL" title="Tarik buat ubah ukuran (klik dua kali = normal)"></div>
   <div class="cvrz r" id="cvRzR" title="Tarik buat ubah ukuran (klik dua kali = normal)"></div>
  </div>
 </div>
 <script src="icons.js"></script>
+<script src="anim.js"></script>
 <script src="widgets.js"></script>
 <script src="liquid.js"></script>
 <script src="island.js"></script>

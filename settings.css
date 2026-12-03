@@ -93,3 +93,6 @@ kbd{background:#3a3a3d;border-radius:5px;padding:1px 7px;font:inherit;font-size:
 .winfo{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .wsw{width:64px;height:64px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .whex{font:600 15px ui-monospace,Consolas,monospace;color:var(--t);letter-spacing:.04em}
+
+/* V0.5.3: pratinjau tema Custom */
+.thpv{width:100%;height:34px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}

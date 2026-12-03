@@ -1,10 +1,10 @@
 {
-  "name": "shuzu-island",
-  "version": "0.5.2",
-  "description": "Shuzu Island untuk Windows: media, lirik, HUD volume/kecerahan, widget, pomodoro, to-do, air, kalender",
-  "author": "Shuzu Island",
+  "name": "nara-island",
+  "version": "0.6.3",
+  "description": "Nara-Island V0.6.3 untuk Windows: media, lirik, HUD volume/kecerahan, widget, pomodoro, to-do, air, kalender, shelf",
+  "author": "Nara-Island",
   "updater": {
-    "repo": "OWNER/REPO"
+    "repo": "ItzsAgung/Shuzu-Notch"
   },
   "main": "main.js",
   "scripts": {
@@ -16,13 +16,14 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.shuzu.island",
-    "productName": "Shuzu Island",
-    "copyright": "Shuzu Island",
+    "appId": "com.nara.island",
+    "productName": "Nara-Island",
+    "copyright": "Nara-Island",
     "directories": {
       "output": "dist"
     },
     "compression": "maximum",
+    "electronLanguages": ["en-US"],
     "files": [
       "main.js",
       "preload.js",
@@ -36,11 +37,15 @@
       "widgets.js",
       "liquid.js",
       "icons.js",
+      "anim.js",
       "media.ps1",
       "sys.ps1",
+      "radio.ps1",
       "icon.png",
       "icon.ico",
-      "mascot.png",
+      "mascot.webp",
+      "mascot-peek.webp",
+      "water-anim.webp",
       "package.json",
       "notif.ps1",
       "fullscreen.ps1"
@@ -63,7 +68,7 @@
       ]
     },
     "portable": {
-      "artifactName": "Shuzu-Island-Portable-${version}.${ext}"
+      "artifactName": "Nara-Island-Portable-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -71,8 +76,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Shuzu Island",
-      "artifactName": "Shuzu-Island-Setup-${version}.${ext}"
+      "shortcutName": "Nara-Island",
+      "artifactName": "Nara-Island-Setup-${version}.${ext}"
     }
   }
 }

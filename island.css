@@ -11,14 +11,18 @@ svg{display:block}
 #backdrop{position:absolute;inset:0;z-index:0;display:none;pointer-events:none}
 #backdrop.on{display:block;pointer-events:auto}
 #island{z-index:1}
-@keyframes islandBounceClose{0%{transform:scale(1)}35%{transform:scale(1.035,.94)}68%{transform:scale(.985,1.02)}100%{transform:scale(1)}}
-@keyframes chargePulse{0%{filter:drop-shadow(0 0 0 transparent)}35%{filter:drop-shadow(0 0 18px var(--g))}100%{filter:drop-shadow(0 0 0 transparent)}}
-#clip.bounce-close{animation:islandBounceClose .23s ease-in;transform-origin:50% 0}
-#island.charge-pulse{animation:chargePulse 1.05s ease-out}
+@keyframes islandBounceOpen{0%{transform:scale(1,1)}30%{transform:scale(1.035,.94)}53%{transform:scale(.985,1.04)}71%{transform:scale(1.012,.992)}86%{transform:scale(.997,1.005)}100%{transform:scale(1,1)}}
+@keyframes islandBounceClose{0%{transform:scale(1,1)}24%{transform:scale(1.035,.94)}52%{transform:scale(.975,1.04)}76%{transform:scale(1.012,.99)}100%{transform:scale(1,1)}}
+@keyframes chargePulse{0%{filter:drop-shadow(0 0 0 transparent)}22%{filter:drop-shadow(0 0 20px var(--g))}45%{filter:drop-shadow(0 0 6px var(--g))}68%{filter:drop-shadow(0 0 16px var(--g))}100%{filter:drop-shadow(0 0 0 transparent)}}
+#island.open #clip{animation:islandBounceOpen .72s cubic-bezier(.22,.8,.25,1) both;transform-origin:50% 0}
+#island.open #clip.bounce-close{animation:islandBounceClose .44s cubic-bezier(.22,.8,.25,1) both}
+#island.charge-pulse{animation:chargePulse 1.6s ease-out}
+#island[data-c=off].charge-pulse{animation:none}
+@media (prefers-reduced-motion:reduce){#island.open #clip,#island.open #clip.bounce-close{animation:none!important}}
 
 /* ---------- bentuk pill ---------- */
 #island{position:absolute;top:0;left:50%;translate:-50% 0;width:190px;height:36px;
-  transition:width var(--tm) var(--sp),height var(--tm) var(--sp),top var(--tm) var(--sp)}
+  transition:width .62s cubic-bezier(.22,1.28,.36,1),height .62s cubic-bezier(.22,1.28,.36,1),top .62s cubic-bezier(.22,1.28,.36,1)}
 body.fl #island{top:8px}
 #clip{position:absolute;inset:0;overflow:hidden;background:#000;
   border-radius:var(--rt,0px) var(--rt,0px) var(--rb,18px) var(--rb,18px);
@@ -51,14 +55,45 @@ body.fl #island::before,body.fl #island::after,body.glass #island::before,body.g
 /* ---------- equalizer ---------- */
 .eq{display:none;gap:2px;align-items:center;height:14px}
 body.pl .eq{display:flex}
-.eq i{width:2.5px;height:3px;border-radius:2px;background:#fff;animation:eq .8s ease-in-out infinite alternate}
+/* v0.5.4: batang equalizer dianimasikan lewat transform (jalan di compositor), bukan height (layout ulang tiap frame selama musik diputar).
+   Tinggi tetap 13px, diskalakan dari 3px (.2308) ke 13px (1) dari tengah: gerakannya sama persis. Dijeda kalau pill/halamannya nggak kelihatan. */
+.eq i{width:2.5px;height:13px;border-radius:2px;background:#fff;transform:scaleY(.2308);animation:eq .8s ease-in-out infinite alternate}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
-@keyframes eq{to{height:13px}}
+@keyframes eq{to{transform:scaleY(1)}}
+.p:not(.on) .eq i,#island:not(.open) #exp .eq i{animation-play-state:paused}
 
 /* ---------- mascot ---------- */
-/* maskot kucing (mascot.png): napas pelan, soalnya lagi tidur */
-.mas{height:32px;width:auto;display:block;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite;pointer-events:none;-webkit-user-drag:none}
-@keyframes breathe{50%{transform:scale(1.025,1.07)}}
+/* Nara-Island v0.5: maskot idle = mengintip dari tepi bawah pill (9 frame dari mascot-peek.webp, urutan sama seperti video referensi):
+   kebangun -> kaget -> senang -> penasaran -> ketiduran (zzz) -> turun ngumpet -> jeda -> muncul lagi. Siklus 8,35 dtk.
+   Frame ditukar pakai steps(1,end) (geser background-position), muncul naik dari bawah pill pakai peekY. Animasi cuma jalan saat #p-mas aktif (hemat CPU). */
+#p-mas{align-items:flex-end}
+.mas-peek{width:56px;height:30px;flex:none;background:url(mascot-peek.webp) 0 0/504px 30px no-repeat;pointer-events:none;-webkit-user-drag:none;opacity:0}
+#p-mas.on .mas-peek{animation:peekF 8.35s steps(1,end) infinite,peekY 8.35s cubic-bezier(.2,.9,.25,1) infinite;transform-origin:50% 100%;will-change:transform}
+@keyframes peekF{
+  0%{background-position:0 0;opacity:1}
+  7.19%{background-position:-56px 0}
+  11.38%{background-position:-112px 0}
+  19.16%{background-position:-168px 0}
+  27.55%{background-position:-224px 0}
+  37.13%{background-position:-280px 0}
+  43.71%{background-position:-336px 0}
+  54.49%{background-position:-392px 0}
+  72.46%{background-position:-448px 0}
+  78.44%{background-position:-448px 0;opacity:0}
+  100%{background-position:0 0;opacity:0}}
+@keyframes peekY{
+  0%{transform:translate3d(0,26px,0) scale(.9,.9)}
+  2.7%{transform:translate3d(0,-3px,0) scale(1.1,.82)}
+  4.5%{transform:translate3d(0,3px,0) scale(.94,1.1)}
+  6.2%{transform:translate3d(0,-1px,0) scale(1.04,.96)}
+  8.2%{transform:translate3d(0,0,0) scale(.995,1.02)}
+  10%{transform:translate3d(0,0,0) scale(1,1)}
+  19.16%{transform:translate3d(0,0,0) scale(1,1)}
+  20.4%{transform:translate3d(0,-1px,0) scale(1.03,.97)}
+  21.9%{transform:translate3d(0,0,0) scale(.99,1.02)}
+  23.5%,100%{transform:translate3d(0,0,0) scale(1,1)}
+}
+@media (prefers-reduced-motion:reduce){#p-mas.on .mas-peek{animation:none;opacity:1;background-position:-392px 0}}
 
 /* ---------- island terbuka ---------- */
 #exp{position:absolute;top:0;left:50%;translate:-50% 0;width:100%;height:100%;opacity:0;transform:translate3d(0,-6px,0) scale(.99);transform-origin:50% 0;pointer-events:none;transition:opacity .14s ease-out,transform .25s ease-out}
@@ -134,7 +169,7 @@ body.pl .ctl .pp .ia{opacity:1;transform:none}
 .ctl .sm{width:30px;display:grid;place-items:center;color:#9a9aa0}.ctl button.sm svg{width:19px;height:19px}
 .ctl button.sm.on{color:#fff}
 .lv{position:absolute;left:336px;top:6px;bottom:2px;width:1px;background:rgba(255,255,255,.1);opacity:0;transition:opacity .3s}
-.lyr{position:absolute;left:358px;right:-6px;top:-14px;bottom:-26px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s;
+.lyr{position:absolute;left:358px;width:236px;top:-14px;bottom:-26px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s;
   -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 body.ly .lyr,body.ly .lv{opacity:1}
 body.ly .lyr{pointer-events:auto}
@@ -185,13 +220,6 @@ body.glass #ly p:not(.on):hover{color:rgba(255,255,255,.85)}
 .cg .td{background:#fff;color:#000;font-weight:800;border-radius:50%;width:17px;height:17px;line-height:17px;margin:auto}
 
 /* ---------- mode glass (gaya liquid glass) ---------- */
-body.glass #clip{
-  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.045) 34%,rgba(255,255,255,.09) 62%,rgba(255,255,255,.2)),rgba(18,22,32,calc(var(--tint)*.42));
-  -webkit-backdrop-filter:blur(42px) saturate(2.15) brightness(1.22) contrast(1.04);backdrop-filter:blur(42px) saturate(2.15) brightness(1.22) contrast(1.04);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.88),inset 0 -1px 1px rgba(255,255,255,.3),inset 0 0 30px rgba(255,255,255,.13),0 12px 34px rgba(0,0,0,.28)}
-body.glass #clip::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.2) 46%,transparent 60%) 0 0/260% 100%;animation:sheen 7s ease-in-out infinite}
-@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 body.glass #clip::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;
   background:conic-gradient(from 210deg,rgba(255,255,255,.85),rgba(255,255,255,.08) 22%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.85));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -216,12 +244,9 @@ body.glass #dock button:active,body.glass #gear:active{transform:scale(.92)}
 body.fs-hidden #stage{opacity:0!important;pointer-events:none!important}
 body.fs-hidden #hit{pointer-events:none!important}
 
-@media (prefers-reduced-motion:reduce){.eq i,.mas,body.glass #clip::before,body.dock-anim.glass #dock button,body.dock-anim.glass #gear{animation:none}}
+@media (prefers-reduced-motion:reduce){.eq i,body.dock-anim.glass #dock button,body.dock-anim.glass #gear{animation:none}}
 
 /* ====================================================================== v3 */
-@property --acr{syntax:'<number>';inherits:false;initial-value:0}
-@property --acg{syntax:'<number>';inherits:false;initial-value:0}
-@property --acb{syntax:'<number>';inherits:false;initial-value:0}
 body{--a1:#2f9bff;--a2:#ffffff}
 body[data-t=red]{--a1:#ff5a4f;--a2:#ffffff}
 body[data-t=pink]{--a1:#ff6eb0;--a2:#bfe0ff}   /* pink + putih dengan sedikit biru */
@@ -333,19 +358,47 @@ body.glass .wsegs i:not(.f),body.glass .wbars i:not(.f):not(.t){background:rgba(
 body.glass .wbr{background:conic-gradient(var(--bc,var(--g)) calc(var(--lv)*1%),rgba(255,255,255,.25) 0)}
 
 /* ---------- Home (halaman utama) ---------- */
-.page.home{left:56px;right:56px;display:flex;align-items:center;gap:12px}
-.hm-cat{position:relative;width:120px;flex:none;display:grid;place-items:center;padding-bottom:10px}
-.hm-cat::after{content:"";position:absolute;left:12%;right:6%;bottom:4px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.14),transparent)}
-.hm-cat img{position:relative;z-index:1;width:120px;height:auto;display:block;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite;pointer-events:none;-webkit-user-drag:none}
+.page.home{left:56px;right:56px;display:flex;align-items:center;gap:8px}
+/* V0.6: maskot Home = gadis kimono sakura (mascot.webp, transparan). Napas pelan; kalau kena mouse: miring/menoleh ke kursor (pegas),
+   pipi merona, aura pink, kelopak sakura. Klik = dielus (memantul + kelopak + hati + ucapan di baris sapaan). JS: island.js (bagian "maskot Home"). */
+.hm-cat{position:relative;width:120px;align-self:stretch;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm-cat::before{content:"";position:absolute;left:-16%;right:-16%;bottom:-18%;height:96%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,118,168,.3),rgba(255,118,168,.1) 58%,rgba(255,118,168,0));opacity:0;transform:scale(.78);
+  transition:opacity .5s ease,transform .7s var(--sp)}
+.hm-cat.hv::before{opacity:1;transform:none}
+.mas-box{position:absolute;left:-2px;bottom:-26px;width:124px;transform-origin:50% 90%;pointer-events:none}
+.hm-cat.hv .mas-box{will-change:transform}
+.mas-in{position:relative;transform-origin:50% 100%;animation:masBreathe 3.8s ease-in-out infinite}
+.mas-in img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;
+  -webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+/* pipi merona: dua bercak lembut tepat di pipi (posisi relatif ke gambar), kekuatannya --bl (0..1) diatur JS */
+.mas-bl{position:absolute;inset:0;pointer-events:none;opacity:var(--bl,0);
+  background:radial-gradient(ellipse 9% 5.6% at 48.8% 36.4%,rgba(255,64,108,.55),rgba(255,64,108,0)),radial-gradient(ellipse 9.6% 6.2% at 39% 39.6%,rgba(255,64,108,.55),rgba(255,64,108,0))}
+@keyframes masBreathe{50%{transform:scale(1.012,1.028)}}
+/* kelopak sakura yang selalu melayang pelan (cuma transform/opacity), plus partikel hasil interaksi (dibuat JS) */
+.mas-fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+.mas-fx .pt{position:absolute;width:7px;height:9px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#ffe3ec,#ff8fb6);opacity:0}
+.mas-fx .p1{left:12%;top:16%;animation:ptFall 7.6s ease-in-out infinite}
+.mas-fx .p2{left:80%;top:10%;width:6px;height:8px;animation:ptFall 9.2s ease-in-out -3.2s infinite}
+.mas-fx .p3{left:92%;top:42%;animation:ptFall 8.3s ease-in-out -5.6s infinite}
+@keyframes ptFall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:.9}50%{transform:translate3d(-14px,46px,0) rotate(160deg)}88%{opacity:.75}100%{opacity:0;transform:translate3d(8px,98px,0) rotate(340deg)}}
+.mas-fx .sp{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.mas-fx .sp.pe{width:8px;height:10px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#ffe3ec,#ff7fae)}
+.mas-fx .sp.ht{width:13px;height:13px;color:#ff6f9f}
+.mas-fx .sp.ht svg{display:block;width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 4px rgba(255,111,159,.55))}
+.hm-greet.say{color:#ff9cc0;transition:color .25s}
+@media (prefers-reduced-motion:reduce){.mas-in,.mas-fx .pt{animation:none}.mas-fx .pt{display:none}}
 .hm-mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .hm-greet,.hm-date{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-time{font-size:42px;font-weight:800;line-height:1.08;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:1px 0 2px}
-.hm-tg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;width:fit-content;padding:4px 11px 4px 5px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--m);font-size:12px;font-weight:600;transition:background .2s,color .2s}
+.hm-row{display:flex;align-items:center;gap:5px;margin-top:10px;min-width:0}
+.hm-tg{display:inline-flex;align-items:center;gap:0;margin-top:0;width:fit-content;min-width:0;flex:0 1 auto;padding:4px 9px 4px 4px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--m);font-size:12px;font-weight:600;transition:background .2s,color .2s}
 .hm-tg:hover{background:rgba(255,255,255,.14)}
 .hm-tg .sw{position:relative;display:block;width:26px;height:15px;border-radius:999px;background:#48484a;flex:none;transition:background .25s}
 .hm-tg .sw b{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .35s var(--sp)}
 .hm-tg.on{color:var(--t)}.hm-tg.on .sw{background:var(--a1)}.hm-tg.on .sw b{transform:translateX(11px)}
-.hm-cards{width:206px;flex:none;display:flex;flex-direction:column;gap:6px}
+.hm-cards{width:206px;height:138px;flex:none}
+.hm-list{display:flex;flex-direction:column;justify-content:center;height:138px;gap:6px}
 .hm-card{display:flex;align-items:center;justify-content:flex-start;gap:10px;height:42px;padding:0 10px 0 8px;border-radius:14px;background:rgba(255,255,255,.08);text-align:left;transition:background .2s,transform .15s}
 .hm-card:hover{background:rgba(255,255,255,.14)}.hm-card:active{transform:scale(.98)}
 .hm-card .ic{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--btn);flex:none;color:#fff}
@@ -395,9 +448,7 @@ body.glass .stt b{color:rgba(255,255,255,.72)}
 body.glass .stt .sb{background:rgba(255,255,255,.28)}
 
 /* v3.6 fix: animasi yang nggak kelihatan dijeda (hemat GPU dan RAM), will-change cuma aktif pas HUD tampil */
-body.glass #island:not(.open) #clip::before{animation-play-state:paused}
-.p:not(.on) .mas{animation-play-state:paused}
-.page:not(.cur) .hm-cat img{animation-play-state:paused}
+.page:not(.cur) .mas-in,.page:not(.cur) .mas-fx .pt,#island:not(.open) .mas-in,#island:not(.open) .mas-fx .pt{animation-play-state:paused}
 #p-hud:not(.on) .hbar i{will-change:auto}
 
 /* ====================================================================== v4.2 : halaman Air minum */
@@ -429,8 +480,8 @@ body.glass .wbell:not(.on){background:rgba(255,255,255,.12)}
 .water .wg svg{width:100%;height:100%;overflow:visible}
 .wtrk,.wprg{fill:none;stroke-width:9;stroke-linecap:round}
 .wtrk{stroke:rgba(255,255,255,.1);stroke-dasharray:226.2 301.6}
-.wprg{stroke-dasharray:0 301.6;transition:stroke-dasharray .7s var(--sp),opacity .3s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--a1) 55%,transparent))}
-.wknob{transform-origin:60px 60px;transition:transform .7s var(--sp)}
+.wprg{stroke-dasharray:0 301.6;transition:stroke-dasharray .5s var(--sp),opacity .2s;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--a1) 55%,transparent))}
+.wknob{transform-origin:60px 60px;transition:transform .5s var(--sp)}
 .wknob circle{fill:#fff;stroke:var(--a1);stroke-width:2.5;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a1) 70%,transparent))}
 body.glass .wtrk{stroke:rgba(255,255,255,.12)}
 .water .wc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6px;pointer-events:none}
@@ -446,7 +497,7 @@ body.glass .wtrk{stroke:rgba(255,255,255,.12)}
 .water .wg{width:116px;height:116px;margin-left:16px}
 .water .wc b{font-size:27px}
 
-/* Shuzu prayer timeline */
+/* Prayer timeline */
 .prayer-visual{position:relative;height:94px;margin:1px 0 3px;overflow:visible}
 .prayer-visual svg{width:100%;height:100%;overflow:visible}
 .prayer-arc{fill:none;stroke:rgba(255,255,255,.2);stroke-width:2;stroke-dasharray:3 4}
@@ -457,12 +508,38 @@ body.glass .wtrk{stroke:rgba(255,255,255,.12)}
 
 /* ====================================================================== v4.3 */
 /* pill charge saat colok / cabut charger: island membesar sebentar */
-#p-chg{gap:9px;font-size:14px;font-weight:700;color:var(--g)}
-#p-chg #chgIc{display:grid;color:var(--g)}
-#p-chg #chgIc svg{width:17px;height:17px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--g) 70%,transparent))}
-#p-chg #chgTx{color:#fff}
-#island[data-v=chg] #clip{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 16px color-mix(in srgb,var(--g) 26%,transparent)}
-body.lg.glass #island[data-v=chg] #clip{box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 16px color-mix(in srgb,var(--g) 22%,transparent)}
+#p-chg{gap:11px;padding:0 18px;font-size:14px;font-weight:700;color:var(--g)}
+/* V0.5.1: Charger Plugged. baterai muncul membal, terisi, petir berdenyut, teks menyusul */
+#p-chg .cb{position:relative;flex:none;width:37px;height:20px;box-sizing:border-box;border-radius:6.5px;border:1.6px solid color-mix(in srgb,var(--g) 78%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--g) 38%,transparent);animation:chgPop .6s var(--sp) .2s both}
+#p-chg .cb::after{content:"";position:absolute;right:-5px;top:50%;width:2.6px;height:7px;margin-top:-3.5px;border-radius:0 2px 2px 0;background:color-mix(in srgb,var(--g) 78%,transparent)}
+#p-chg .cw{position:absolute;inset:1.6px;border-radius:4px;overflow:hidden}
+#p-chg .cf{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 78%,#000),var(--g));
+  transform-origin:0 50%;transform:scaleX(var(--cl,1));animation:chgFill 1s cubic-bezier(.22,1,.36,1) .4s both}
+#p-chg .cf::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-130%);animation:chgShine 1s ease-in-out 1.15s 2 both}
+#p-chg .cz{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+#p-chg .cz svg{width:12px;height:12px;filter:drop-shadow(0 0 2px rgba(0,70,30,.95));animation:chgBolt .55s var(--sp) .62s both,chgBeat 1.3s ease-in-out 1.3s infinite}
+#p-chg .ct{display:flex;align-items:baseline;gap:7px}
+#p-chg .ct b{color:#fff;font-weight:700;animation:chgTx .55s cubic-bezier(.16,1,.3,1) .35s both}
+#p-chg .ct em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--g);animation:chgTx .5s cubic-bezier(.16,1,.3,1) .68s both}
+@keyframes chgPop{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes chgFill{from{transform:scaleX(0)}}
+@keyframes chgDrain{from{transform:scaleX(1)}}
+@keyframes chgShine{to{transform:translateX(130%)}}
+@keyframes chgBolt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.4) rotate(6deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes chgBeat{50%{transform:scale(1.2);opacity:.78}}
+@keyframes chgTx{from{opacity:0;transform:translateX(-12px);filter:blur(5px)}}
+/* Charger Unplugged: baterai putih, isi menyusut dari penuh ke level sekarang, tanpa petir */
+#p-chg .cb.off{border-color:rgba(255,255,255,.5);box-shadow:none}
+#p-chg .cb.off::after{background:rgba(255,255,255,.5)}
+#p-chg .cb.off .cf{background:#e5e5ea;animation:chgDrain .8s cubic-bezier(.22,1,.36,1) .4s both}
+#p-chg .cb.off.low .cf{background:var(--r)}
+#p-chg .cb.off .cf::after,#p-chg .cb.off .cz{display:none}
+#p-chg .cb.off+.ct em{color:var(--m)}
+#p-chg .cb.off.low+.ct em{color:var(--r)}
+@media (prefers-reduced-motion:reduce){#p-chg .cb,#p-chg .cf,#p-chg .cf::after,#p-chg .cz svg,#p-chg .ct b,#p-chg .ct em{animation:none!important}}
+#island[data-v=chg][data-c=on] #clip{box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 16px color-mix(in srgb,var(--g) 26%,transparent)}
+body.lg.glass #island[data-v=chg][data-c=on] #clip{box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 16px color-mix(in srgb,var(--g) 22%,transparent)}
 /* tombol gear pengaturan minum, di samping lonceng */
 .wbt{display:flex;align-items:center;gap:7px;flex:none}
 .wgear{width:30px;height:24px;border-radius:999px;background:rgba(120,120,128,.38);color:var(--m);display:grid;place-items:center;transition:background .2s,color .2s}
@@ -517,14 +594,13 @@ body.glass .wset{background:rgba(20,20,24,.9)}
 
 
 /* ====================================================================== v4.6 : liquid glass sungguhan */
-#lg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}   /* v5.1: kanvas = seukuran window (anak #stage), supaya kaca kartu cover bisa digeser ke mana saja */
+#lg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}   /* v5.1: anak #stage. v0.5.4: posisi/ukuran sebenarnya diatur liquid.js (kecil di area island, selebar window saat kartu cover terbuka); nilai di sini cuma cadangan */
 body.lg #lg{display:block}
 /* kaca bening (cadangan kalau capture layar nggak ada): hampir transparan, cuma tepinya yang terang */
 body.glass #clip{
   background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.015) 38%,rgba(255,255,255,.03) 64%,rgba(255,255,255,.10)),rgba(14,18,28,calc(var(--tint)*.3));
   -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.4),inset 1.5px 0 1px rgba(255,255,255,.28),inset -1.5px 0 1px rgba(255,255,255,.22),inset 0 0 26px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.25)}
-body.glass #clip::before{animation:none;background:none}
 /* pakai shader: kaca dan rim digambar WebGL, CSS cuma bayangan luar */
 body.lg.glass #clip{background:none;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 body.lg.glass #clip::after{display:none}
@@ -543,10 +619,7 @@ body.glass #lens{display:block;position:absolute;left:-2px;top:1px;height:28px;w
   background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(255,255,255,.15));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1.5px 2px rgba(255,255,255,.9),inset 0 -1.5px 2px rgba(255,255,255,.5),inset 0 0 12px rgba(255,255,255,.22),0 6px 14px rgba(0,0,0,.24);
   -webkit-backdrop-filter:brightness(1.22) saturate(1.7) blur(.6px);backdrop-filter:brightness(1.22) saturate(1.7) blur(.6px);
-  transition:transform .52s cubic-bezier(.25,1.15,.4,1),width .42s cubic-bezier(.25,1.1,.4,1),scale .28s var(--sp),opacity .2s,filter .3s}
-@keyframes lensJellyOld{0%{scale:1 1}24%{scale:1.4 1.16;filter:brightness(1.18)}58%{scale:.96 .985}82%{scale:1.015 1.004}100%{scale:1 1}}
-body.glass #lens.jelly{animation:lensJelly .6s cubic-bezier(.25,1,.4,1)}
-@media (prefers-reduced-motion:reduce){body.glass #lens.jelly{animation:none}}
+  transition:transform .52s cubic-bezier(.25,1.15,.4,1),scale .28s var(--sp),opacity .2s,filter .3s}
 
 
 /* ====================================================================== v4.9 : animasi lebih halus */
@@ -567,9 +640,16 @@ body.glass .ml{color:rgba(255,255,255,.88)}
 
 /* ----- v4.10: notifikasi Windows di notch ----- */
 #p-ntf{padding:0 18px;justify-content:flex-start;gap:12px;font-weight:500}
-.ni{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
-  background:color-mix(in srgb,var(--a1,#0a84ff) 38%,#26262a)}
-.ni svg{width:17px;height:17px}
+.ni{position:relative;width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:var(--a1,#0a84ff);background:color-mix(in srgb,var(--a1,#0a84ff) 22%,#1c1c20);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1,#0a84ff) 38%,transparent),0 0 14px color-mix(in srgb,var(--a1,#0a84ff) 30%,transparent)}
+.ni svg{width:17px;height:17px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a1,#0a84ff) 55%,transparent));
+  transform-origin:50% 14%;animation:bellRing 1.15s cubic-bezier(.36,.07,.19,.97) .3s both}
+/* gelombang tipis keluar dari lonceng waktu berbunyi */
+.ni::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--a1,#0a84ff);opacity:0;pointer-events:none;animation:bellWave 1s ease-out .32s both}
+@keyframes bellRing{0%{transform:rotate(0)}10%{transform:rotate(18deg)}22%{transform:rotate(-16deg)}34%{transform:rotate(13deg)}46%{transform:rotate(-10deg)}58%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}82%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+@keyframes bellWave{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.ni svg,.ni::after{animation:none}}
 .nc{display:flex;flex-direction:column;min-width:0;line-height:1.28;text-align:left}
 .nc small{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--m);overflow:hidden;text-overflow:ellipsis}
 .nc b{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
@@ -596,6 +676,7 @@ body.cv .art.has{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-46px) scale(.4);
   transition:transform .55s var(--sp),opacity .26s ease,visibility 0s .55s}
 #cvc.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .55s var(--sp),opacity .26s ease,visibility 0s}
+#cvc.nw,#cvc.show.nw{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}   /* v5.2.3.fix: window lagi nggak lebar -> sembunyikan kartu, jangan tampil di posisi salah */
 #cvc.drag{cursor:grabbing}
 #cvc.mv,#cvc.show.mv{transition:transform .55s var(--sp),opacity .26s ease,visibility 0s,left .55s cubic-bezier(.22,1,.36,1)}
 #cvc.rz{cursor:ew-resize}
@@ -603,9 +684,13 @@ body.cv .art.has{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 
 /* v5.2: satu bingkai besar (gaya kartu media iPhone): cover di dalam dengan jarak kiri-kanan, lalu judul, durasi, kontrol */
 #cvFr{position:relative;box-sizing:border-box;width:var(--cvw);height:calc(440px*var(--k));padding:calc(22px*var(--k)) calc(22px*var(--k)) calc(14px*var(--k));border-radius:34px;
-  display:flex;flex-direction:column;background:rgba(10,10,12,.96);
+  display:flex;flex-direction:column;background:none;z-index:1}
+/* Nara-Island v0.5: kartu cover + panel lirik = SATU permukaan nyambung (tanpa celah, satu sudut bulat, satu bayangan).
+   #cvSurf menggambar latar/kaca/bayangan buat seluruh lebar (kartu + panel lirik); lebarnya ikut membuka/menutup bareng panel lirik. */
+#cvSurf{position:absolute;left:0;top:0;bottom:0;width:var(--cvt);border-radius:34px;pointer-events:none;z-index:0;background:rgba(10,10,12,.96);
   box-shadow:0 22px 56px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.09);
-  transition:box-shadow .6s,--acr .9s,--acg .9s,--acb .9s}
+  transition:width .55s cubic-bezier(.22,1,.36,1),box-shadow .6s,--acr .9s,--acg .9s,--acb .9s}
+#cvc.rz #cvSurf,#cvc.rz #cvLyP{transition:none}   /* lagi ditarik ubah ukuran: permukaan ikut langsung, nggak ketinggalan */
 #cvArt{position:relative;flex:none;width:100%;aspect-ratio:1;border-radius:calc(20px*var(--k));background:#000;overflow:hidden;--cvp:0px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 #cvImg{position:absolute;inset:var(--cvp);border-radius:inherit;background:#1c1c1e center/cover no-repeat;pointer-events:none}
 
@@ -629,22 +714,22 @@ body.pl .cvctl .pp .ip{opacity:0;transform:scale(.3) rotate(90deg)}
 body.pl .cvctl .pp .ia{opacity:1;transform:none}
 
 /* warna cover aktif: bingkai dan panel lirik ikut warna cover */
-body.cth #cvFr,body.cth #cvLyP{background:linear-gradient(180deg,rgba(var(--acr),var(--acg),var(--acb),.5),rgba(var(--acr),var(--acg),var(--acb),.82)),#000;
+body.cth #cvSurf{background:linear-gradient(180deg,rgba(var(--acr),var(--acg),var(--acb),.5),rgba(var(--acr),var(--acg),var(--acb),.82)),#000;
   box-shadow:0 22px 60px rgba(var(--acr),var(--acg),var(--acb),.5),0 0 0 1px rgba(255,255,255,.08)}
 
 /* mode Glass (tanpa Real refraction): bingkai kaca bening CSS */
-body.glass #cvFr,body.glass #cvLyP{
+body.glass #cvSurf{
   background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 38%,rgba(255,255,255,.06) 64%,rgba(255,255,255,.18)),rgba(14,18,28,calc(var(--tint)*.3));
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.4),inset 1.5px 0 1px rgba(255,255,255,.28),inset -1.5px 0 1px rgba(255,255,255,.22),inset 0 0 26px rgba(255,255,255,.07),0 14px 38px rgba(0,0,0,.28)}
-body.glass.cth #cvFr,body.glass.cth #cvLyP{
+body.glass.cth #cvSurf{
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.4),inset 1.5px 0 1px rgba(255,255,255,.28),inset -1.5px 0 1px rgba(255,255,255,.22),inset 0 0 26px rgba(255,255,255,.07),0 16px 44px rgba(var(--acr),var(--acg),var(--acb),.4)}
 body.glass #cvArt{box-shadow:0 6px 20px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.2)}
 body.glass #cvFr,body.glass #cvLyP{text-shadow:0 1px 10px rgba(0,0,0,.4)}
 body.glass #cvLyL p{color:rgba(255,255,255,.55)}body.glass #cvLyL p.on{color:#fff}body.glass #cvLyL p:not(.on):hover{color:rgba(255,255,255,.85)}
 body.glass .cvbar{background:rgba(255,255,255,.3)}
 /* Glass + Real refraction: kacanya digambar shader (liquid.js), CSS cuma bayangan luar */
-body.lg.glass #cvFr,body.lg.glass #cvLyP{background:none;box-shadow:0 14px 38px rgba(0,0,0,.28)}
-body.lg.glass.cth #cvFr,body.lg.glass.cth #cvLyP{box-shadow:0 16px 44px rgba(var(--acr),var(--acg),var(--acb),.4)}
+body.lg.glass #cvSurf{background:none;box-shadow:0 14px 38px rgba(0,0,0,.28)}
+body.lg.glass.cth #cvSurf{box-shadow:0 16px 44px rgba(var(--acr),var(--acg),var(--acb),.4)}
 
 /* v5.2: lirik mini di bawah artis (klik = buka panel lirik) */
 #cvMl{margin-top:calc(3px*var(--k));min-height:calc(17px*var(--k));font-size:calc(12.5px*var(--k));font-weight:600;line-height:1.35;color:rgba(255,255,255,.9);white-space:nowrap;cursor:pointer}
@@ -658,9 +743,8 @@ body.lg.glass.cth #cvFr,body.lg.glass.cth #cvLyP{box-shadow:0 16px 44px rgba(var
 .cvctl .cvly svg{width:calc(20px*var(--k));height:calc(20px*var(--k))}
 .cvctl .cvly.on{background:rgba(255,255,255,.24);opacity:1}
 /* panel lirik di kanan kartu: lebarnya animasi dari 0, isinya selalu selebar penuh (jadi nggak ikut reflow) */
-#cvLyP{position:absolute;left:calc(var(--cvw) + 12px);top:0;bottom:0;width:0;opacity:0;overflow:hidden;border-radius:34px;pointer-events:none;
-  background:rgba(10,10,12,.96);box-shadow:0 14px 38px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06);
-  transition:width .55s cubic-bezier(.22,1,.36,1),opacity .35s ease,box-shadow .6s,--acr .9s,--acg .9s,--acb .9s}
+#cvLyP{position:absolute;left:var(--cvw);top:0;bottom:0;width:0;opacity:0;overflow:hidden;border-radius:0 34px 34px 0;pointer-events:none;z-index:1;
+  transition:width .55s cubic-bezier(.22,1,.36,1),opacity .35s ease}
 #cvc.ly #cvLyP{width:var(--cvlw);opacity:1;pointer-events:auto}
 #cvLyIn{position:absolute;left:0;top:0;bottom:0;width:var(--cvlw);
   -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
@@ -683,3 +767,201 @@ body.lg.glass.cth #cvFr,body.lg.glass.cth #cvLyP{box-shadow:0 16px 44px rgba(var
 body.glass #ti{color:rgba(255,255,255,.66);filter:drop-shadow(0 0 .7px rgba(255,255,255,.95)) drop-shadow(0 1px 3px rgba(0,0,0,.3))}
 body.glass #ti circle{fill:rgba(255,255,255,.2)}
 body.glass .eq i{background:rgba(255,255,255,.78)}
+
+
+/* ====================================================================== V0.5.2 */
+/* dock: 8 halaman (ditambah Shelf), tombol sedikit lebih sempit supaya tetap muat di sebelah jam */
+#dock button{width:30px}
+#hdr{left:278px}
+body.dock-anim.glass #dock button:nth-of-type(8){animation-delay:.245s}
+
+/* logo air animasi (sprite 6 frame dari video, latar sudah transparan). Berhenti kalau nggak kelihatan */
+.wlogo{display:block;flex:none;width:var(--s,44px);height:var(--s,44px);pointer-events:none;
+  background:url(water-anim.webp) 0 0/calc(var(--s,44px)*6) 100% no-repeat;animation:wlogo 2.7s steps(6) infinite}
+@keyframes wlogo{to{background-position:calc(var(--s,44px)*-6) 0}}
+.page:not(.cur) .wlogo,#p-drk:not(.on) .wlogo,#island:not(.open) #exp .wlogo{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.wlogo{animation:none}}
+.hm-card .ic .wlogo{--s:30px}
+.hm-card[data-c=water] .ic{background:transparent}
+.water .wti{width:30px;height:30px;background:none}
+.water .wti .wlogo{--s:30px}
+
+/* ----- notifikasi minum (seperti foto referensi) ----- */
+#p-drk{padding:0 14px 0 12px;justify-content:flex-start}
+#p-drk.on{pointer-events:auto}
+.dk{display:flex;align-items:center;gap:14px;width:100%;min-width:0;text-align:left}
+.dk-lg{position:relative;flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#15202b,#070a0f 74%);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--a1,#0a84ff) 24%,#0a1118),0 0 0 1.5px color-mix(in srgb,var(--a1,#0a84ff) 40%,transparent)}
+.dk-lg .wlogo{--s:46px}
+.dk-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.dk-tx b{font-size:17px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.dk-tx small{font-size:13px;font-weight:500;color:var(--m);overflow:hidden;text-overflow:ellipsis}
+.dk-bt{display:flex;gap:8px;flex:none}
+.dk-bt button{height:38px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:700;transition:filter .15s,transform .15s}
+.dk-bt button:hover{filter:brightness(1.2)}.dk-bt button:active{transform:scale(.95)}
+.dk-sn{background:rgba(120,120,128,.3);color:#fff}
+.dk-ok{background:color-mix(in srgb,var(--a1,#0a84ff) 34%,#050d1a);color:color-mix(in srgb,var(--a1,#0a84ff) 70%,#fff)}
+body.glass .dk-sn{background:rgba(255,255,255,.16)}
+body.glass .dk-ok{background:color-mix(in srgb,var(--a1,#0a84ff) 40%,rgba(0,0,0,.2))}
+#drko{position:absolute;left:50%;top:8px;translate:-50% 0;width:min(94%,500px);z-index:31;padding:9px 14px 9px 10px;border-radius:30px;
+  background:rgba(20,20,24,.98);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);animation:ntfDrop .4s var(--sp)}
+body.glass #drko{background:rgba(24,24,28,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* ----- halaman Shelf ----- */
+.page.shelf{display:flex;flex-direction:column;gap:7px}
+.sh-head{display:flex;align-items:center;gap:8px;height:26px;flex:none}
+.sh-t{font-size:16px;font-weight:700;margin-right:2px}
+.sh-sp{flex:1}
+.chip.sm{padding:4px 12px;font-size:12px;gap:4px}
+.chip.sm svg{width:12px;height:12px}
+.chip.on{background:#fff;color:#000}
+.chip.red{background:rgba(255,69,58,.18);color:#ff6b61}
+.chip.red.sure{background:#ff453a;color:#fff}
+.sh-zone{position:relative;flex:1;min-height:0;border-radius:18px;border:1.5px dashed transparent;overflow:hidden;transition:border-color .2s,background .2s}
+.sh-zone:has(.sh-empty:not([hidden])),body.sh-drag .sh-zone{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.03)}
+body.sh-drag .sh-zone{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 12%,transparent);animation:shPulse 1s ease-in-out infinite}
+@keyframes shPulse{50%{background:color-mix(in srgb,var(--a1) 22%,transparent)}}
+.sh-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;pointer-events:none}
+.sh-empty .sh-ic svg{width:34px;height:34px;color:#9a9aa0;margin-bottom:2px}
+.sh-empty b{font-size:14px;font-weight:600}
+.sh-empty small{font-size:11px;color:var(--m)}
+.sh-list{position:absolute;inset:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 2px;scrollbar-width:none}
+.sh-list::-webkit-scrollbar{display:none}
+.sh-it{position:relative;flex:none;width:84px;height:100%;max-height:112px;border-radius:14px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  cursor:pointer;transition:background .18s,transform .15s}
+.sh-it:hover{background:rgba(255,255,255,.09)}.sh-it:active{transform:scale(.97)}
+.sh-it.on{background:color-mix(in srgb,var(--a1) 24%,transparent);box-shadow:inset 0 0 0 1.5px var(--a1)}
+.sh-it.new{animation:shPop .45s var(--sp)}
+@keyframes shPop{from{opacity:0;transform:scale(.7) translateY(-10px)}}
+.sh-th{width:50px;height:50px;display:grid;place-items:center;flex:none;color:#c7c7cc;pointer-events:none}
+.sh-th img{width:50px;height:50px;object-fit:contain;border-radius:6px;-webkit-user-drag:none}
+.sh-th svg{width:36px;height:36px}
+.sh-it b{max-width:100%;font-size:11.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.sh-it small{max-width:100%;font-size:10px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.sh-x{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(80,80,86,.9);display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s;z-index:2}
+.sh-x svg{width:10px;height:10px}
+.sh-it:hover .sh-x{opacity:1;transform:none}.sh-x:hover{background:#ff453a}
+.sh-ck{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--a1);color:#fff;display:none;place-items:center}
+.sh-ck svg{width:11px;height:11px}
+.sh-it.on .sh-ck{display:grid}
+body.glass .sh-zone{border-color:rgba(255,255,255,.28)}
+body.glass .sh-it:hover{background:rgba(255,255,255,.16)}
+.sh-it:not(:hover) .sh-x{pointer-events:none}
+
+/* V0.5.2: pill lirik (island tertutup) ikut Cover colors. Tombol lirik mati = pill biasa (jam + equalizer), nyala = ikon not + baris lirik berwarna cover */
+body.cth #island[data-v=txt] #tint{opacity:1;background:linear-gradient(100deg,rgb(var(--acr) var(--acg) var(--acb)/.92),rgb(var(--acr) var(--acg) var(--acb)/.62))}
+body.glass.cth #island[data-v=txt] #tint{background:linear-gradient(100deg,rgb(var(--acr) var(--acg) var(--acb)/.6),rgb(var(--acr) var(--acg) var(--acb)/.3))}
+body.cth #island[data-v=txt] #ti{color:#fff}
+
+/* ====================================================================== V0.5.3 */
+/* Home: kartu bisa diganti (tombol pensil), daftar pilihan kartu */
+.hm-gr{display:flex;align-items:center;gap:4px}.hm-gr .hm-greet{flex:1;min-width:0}
+.hm-tg span{white-space:nowrap;margin-left:6px;max-width:96px;overflow:hidden;transition:max-width .25s var(--sp,ease),margin-left .25s var(--sp,ease),opacity .18s}
+.hm-row.arm .hm-tg span{max-width:0;margin-left:0;opacity:0}
+.hm-ed{display:grid;place-items:center;flex:none;width:24px;height:24px;margin:-4px 0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--m);transition:background .2s,color .2s,transform .15s}
+.hm-ed:hover{background:rgba(255,255,255,.14);color:#fff}.hm-ed:active{transform:scale(.92)}
+.hm-ed svg{width:12px;height:12px}.hm-ed.on{background:var(--btn);color:#fff}
+body.glass .hm-ed{background:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}body.glass .hm-ed:hover{background:rgba(255,255,255,.18);color:#fff}body.glass .hm-ed.on{background:var(--btn);color:#fff}
+.hm-list[hidden],.hm-pick[hidden]{display:none}
+.hm-card.nn{display:none}
+.hm-list.ed .hm-card{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--a1) 55%,transparent)}
+.hm-list.ed .hm-card.nn{display:flex;background:transparent;color:var(--m);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.hm-list.ed .hm-card.nn .ic{background:rgba(255,255,255,.12)}
+.hm-list.ed .hm-card .go{color:var(--a1)}
+.hm-pick{position:relative;height:138px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent;animation:hpIn .26s var(--sp,cubic-bezier(.22,1,.36,1)) both}
+@keyframes hpIn{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+.hm-pick .hp{display:flex;align-items:center;gap:9px;flex:none;height:30px;padding:0 10px 0 6px;border-radius:11px;background:rgba(255,255,255,.08);text-align:left;transition:background .2s,transform .15s}
+.hm-pick .hp:hover{background:rgba(255,255,255,.14)}.hm-pick .hp:active{transform:scale(.98)}
+.hm-pick .hp.on{box-shadow:inset 0 0 0 1.5px var(--a1)}
+.hm-pick .hp .ic{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--btn);color:#fff;flex:none}.hm-pick .hp .ic svg{width:12px;height:12px}
+.hm-pick .hp span{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-pick .hp .hpk{display:grid;place-items:center;color:var(--a1)}.hm-pick .hp .hpk svg{width:13px;height:13px}
+body.glass .hm-pick .hp{background:rgba(255,255,255,.11)}body.glass .hm-pick .hp:hover{background:rgba(255,255,255,.18)}
+@media (prefers-reduced-motion:reduce){.hm-pick{animation:none}}
+
+/* tema Custom: "Two colors" (--a2 = warna kedua) dan "Gradient" (tombol & penanda pakai gradient a1 -> a2) */
+body[data-gm=duo] .wd.we b,body[data-gm=duo] .cg .we,body[data-gm=gradient] .wd.we b,body[data-gm=gradient] .cg .we{color:var(--a2)}
+body[data-gm=gradient]{--btn:linear-gradient(135deg,var(--a1),var(--a2))}
+body[data-gm=gradient] .hm-tg.on .sw,body[data-gm=gradient] .ti.d .ck,body[data-gm=gradient] .wd.td b,body[data-gm=gradient] .cg .td,
+body[data-gm=gradient] .seg.cur i,body[data-gm=gradient] .wbell.on,body[data-gm=gradient] .hm-pick .hp.on .ic{background:linear-gradient(135deg,var(--a1),var(--a2))}
+body[data-gm=gradient] .ti.d .ck{border-color:transparent}
+
+/* ---------- V0.5.5: tombol slider + panel kecerahan/volume di bawah island, kartu cover tanpa gambar ---------- */
+/* tombol di kanan bawah halaman Musik: ikon slider + panah bawah (panahnya berputar waktu panel terbuka) */
+.ctl #bSl{display:flex;align-items:center;justify-content:flex-end;gap:1px;width:30px;overflow:visible;white-space:nowrap;color:#9a9aa0;opacity:1}
+.ctl #bSl .sli svg{width:20px;height:20px}
+.ctl #bSl .slc svg{width:13px;height:13px;transition:transform .4s var(--sp)}
+.ctl #bSl:hover,.ctl #bSl.on{color:#fff}
+.ctl #bSl.on .slc svg{transform:rotate(180deg)}
+/* tinggi isi island ditahan 240px selama panel terbuka (dan sampai island selesai menyusut), jadi halaman nggak melar waktu island memanjang */
+#island.slx #exp{height:240px}
+#sld{position:absolute;left:66px;right:66px;top:254px;height:110px;display:flex;flex-direction:column;justify-content:space-between;
+  opacity:0;transform:translate3d(0,-10px,0);pointer-events:none;transition:opacity .16s ease-out,transform .25s ease-out}
+#island.sl #sld{opacity:1;transform:none;pointer-events:auto;transition:opacity .36s cubic-bezier(.16,1,.3,1) .14s,transform .55s cubic-bezier(.16,1,.3,1) .1s}
+#sld::before{content:"";position:absolute;left:-34px;right:-34px;top:-12px;height:1px;background:rgba(255,255,255,.09)}
+.slr{display:flex;align-items:center;gap:12px;height:28px;transition:opacity .25s}
+.slr.off{opacity:.38}.slr.off .slb{cursor:default}
+.slr .sli{width:26px;height:26px;flex:none;display:grid;place-items:center;color:#d8d8dc;transition:transform .15s,color .2s}
+.slr .sli svg{width:20px;height:20px}
+#slVoI,.slr.vo .sli{cursor:pointer}#slBrI,.slr.br .sli{cursor:default}
+#slVoI:hover,.slr.vo .sli:hover{color:#fff}#slVoI:active,.slr.vo .sli:active{transform:scale(.88)}
+.slb{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.16);cursor:pointer;touch-action:none;transition:height .28s var(--sp),background .2s}
+.slb::before{content:"";position:absolute;inset:-12px 0}
+.slb i{position:relative;display:block;height:100%;width:0;border-radius:999px;background:#fff}   /* V0.6: lebar digerakkan pegas dari JS (island.js, slM), bukan transition CSS */
+.slb i::after{content:"";position:absolute;right:-1px;top:50%;width:16px;height:16px;margin:-8px -8px 0 0;border-radius:50%;background:#fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.45);transform:scale(0);transition:transform .28s var(--sp)}
+.slr:not(.off):hover .slb i::after{transform:scale(.7)}
+.slr.drag .slb{height:12px;background:rgba(255,255,255,.26)}
+.slr.drag .slb i::after{transform:scale(1)}
+.slv{flex:none;min-width:42px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#d8d8dc}
+body.glass .slb{background:rgba(255,255,255,.26)}
+body.glass .slr.drag .slb{background:rgba(255,255,255,.36)}
+body.glass #sld::before{background:rgba(255,255,255,.2)}
+@media (prefers-reduced-motion:reduce){#sld,#island.sl #sld{transition:opacity .12s!important;transform:none!important}}
+/* kartu cover tetap ada walau lagu berikutnya belum punya cover: ikon not sampai covernya ketemu */
+#cvc.noart #cvImg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a4a4f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E");background-size:30% auto;background-position:center}
+
+/* ---------- V0.6: tombol slider + panel kecerahan/volume di widget (kartu cover) ---------- */
+/* tombol di kanan baris kontrol (cermin tombol lirik di kiri): ikon slider + panah bawah, menyala kalau panel terbuka */
+.cvctl .cvsl{position:absolute;right:0;top:50%;margin-top:calc(-16px*var(--k));width:calc(46px*var(--k));height:calc(32px*var(--k));display:flex;align-items:center;justify-content:center;gap:1px;
+  border-radius:calc(10px*var(--k));opacity:.7;white-space:nowrap}
+.cvctl .cvsl .sli svg{width:calc(20px*var(--k));height:calc(20px*var(--k))}
+.cvctl .cvsl .slc svg{width:calc(13px*var(--k));height:calc(13px*var(--k));transition:transform .4s var(--sp)}
+.cvctl .cvsl.on{background:rgba(255,255,255,.24);opacity:1}
+.cvctl .cvsl.on .slc svg{transform:rotate(180deg)}
+/* panel: ada DI DALAM #cvc (di bawah bingkai), jadi permukaan kartu (#cvSurf, top:0 bottom:0) ikut memanjang. Isinya absolut setinggi penuh supaya nggak reflow selagi tingginya dianimasikan. */
+#cvSd{position:relative;z-index:1;height:0;overflow:hidden;opacity:0;pointer-events:none;transition:height .46s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+#cvc.sd #cvSd{height:calc(130px*var(--k));opacity:1;pointer-events:auto;transition:height .56s cubic-bezier(.22,1,.36,1),opacity .36s ease .12s}
+.cvsd-in{position:absolute;left:calc(22px*var(--k));right:calc(22px*var(--k));top:0;height:calc(130px*var(--k));padding:calc(9px*var(--k)) 0 calc(14px*var(--k));display:flex;flex-direction:column;justify-content:space-around}
+.cvsd-in::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.1)}
+#cvSd .slr{height:calc(28px*var(--k))}
+#cvSd .slv{font-size:calc(13px*var(--k));min-width:calc(42px*var(--k))}
+/* kartu geser halus ke atas kalau panel butuh ruang di tepi bawah layar */
+#cvc.mvy,#cvc.show.mvy{transition:transform .55s var(--sp),opacity .26s ease,visibility 0s,top .56s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){#cvSd,#cvc.sd #cvSd{transition:opacity .12s}}
+
+/* ---------- V0.6.1: tombol tutup app (Home) + baris Battery saver / Mode pesawat di bawah slider ---------- */
+/* V0.6.2: tombol power sekarang satu baris dengan toggle Auto-shrink (dulu di pojok kiri bawah). Klik sekali = siaga (merah, "Keluar?", toggle menyusut jadi switch saja biar muat), klik lagi = app ditutup */
+.hm-quit{position:relative;flex:none;height:23px;min-width:23px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.08);color:var(--m);font-size:12px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,transform .15s,padding .25s}
+.hm-quit:hover{background:rgba(255,255,255,.14);color:#fff}.hm-quit:active{transform:scale(.93)}
+.hm-quit i{display:grid;place-items:center;width:13px;height:13px}.hm-quit i svg{width:13px;height:13px}
+.hm-quit span{display:none}
+.hm-quit.arm{padding:0 10px 0 8px;background:#e5484d;color:#fff}.hm-quit.arm span{display:inline}
+body.glass .hm-quit{background:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}body.glass .hm-quit:hover{background:rgba(255,255,255,.18);color:#fff}
+body.glass .hm-quit.arm{background:#e5484d;color:#fff}
+/* baris dua tombol (ikon + nama) di bawah bar kecerahan dan volume; menyala = pakai warna tema */
+.tgr{display:flex;gap:10px;height:34px;flex:none}
+.tgb{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:rgba(255,255,255,.1);color:#d8d8dc;
+  font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,opacity .25s,transform .15s}
+.tgb:hover{background:rgba(255,255,255,.17);color:#fff}.tgb:active{transform:scale(.96)}
+.tgb i{display:grid;place-items:center;width:18px;height:18px;flex:none}.tgb i svg{width:18px;height:18px}
+.tgb span{overflow:hidden;text-overflow:ellipsis}
+.tgb.on{background:var(--btn);color:#fff}
+.tgb.busy{opacity:.6;pointer-events:none}
+.tgb.off{opacity:.38;cursor:default}.tgb.off:hover{background:rgba(255,255,255,.1);color:#d8d8dc}.tgb.off:active{transform:none}
+body.glass .tgb{background:rgba(255,255,255,.16)}body.glass .tgb:hover{background:rgba(255,255,255,.24)}body.glass .tgb.on{background:var(--btn)}
+#cvSd .tgr{height:calc(34px*var(--k));gap:calc(10px*var(--k))}
+#cvSd .tgb{font-size:calc(12.5px*var(--k));gap:calc(8px*var(--k))}
+#cvSd .tgb i,#cvSd .tgb i svg{width:calc(18px*var(--k));height:calc(18px*var(--k))}

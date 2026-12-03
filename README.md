@@ -1,10 +1,11 @@
-# Dynamic Island (Windows) v5.2
+# Nara-Island V0.6.3 (Windows)
+Remix dari Shuzu Island v5.2.3.fix.
 
 Bikin .exe: Setup installer dan portable (tanpa Node.js di laptop tujuan)
 1. Di laptop yang ada Node.js, klik dua kali build.bat (butuh internet, pertama kali agak lama).
 2. Hasilnya di folder dist, ada dua file .exe:
-   - Dynamic-Island-Setup-<versi>.exe : installer biasa (pilih folder, shortcut Desktop + Start Menu, bisa di-uninstall dari Windows Settings).
-   - Dynamic-Island-Portable-<versi>.exe : tanpa install, klik dua kali langsung jalan.
+   - Nara-Island-Setup-<versi>.exe : installer biasa (pilih folder, shortcut Desktop + Start Menu, bisa di-uninstall dari Windows Settings).
+   - Nara-Island-Portable-<versi>.exe : tanpa install, klik dua kali langsung jalan.
 - Kalau muncul error "Cannot create symbolic link": jalankan build.bat sebagai Administrator, atau nyalain Developer Mode.
 - Windows bisa nampilin peringatan SmartScreen karena app belum ditandatangani: klik "More info" lalu "Run anyway".
 - Simpan .exe di folder biasa yang bisa ditulis (Documents, Desktop, D:\Apps). Jangan di Program Files, karena update otomatis nimpa file ini.
@@ -16,7 +17,7 @@ App juga ngecek sendiri ~20 detik setelah dibuka, lalu tiap 6 jam.
 Setup sekali:
 1. Bikin repo GitHub (public), lalu isi package.json: "updater": { "repo": "usernamelu/nama-repo" }.
 2. Tiap rilis baru: naikin "version" di package.json (misal 0.4.3), jalanin build.bat.
-3. Di GitHub: Releases > Draft a new release, tag-nya v0.4.3 (harus sama dengan version), upload Dynamic-Island-Portable-0.4.3.exe, lalu Publish.
+3. Di GitHub: Releases > Draft a new release, tag-nya v0.4.3 (harus sama dengan version), upload Nara-Island-Portable-0.4.3.exe, lalu Publish.
 4. Laptop yang pakai versi lama bakal lihat "Update available".
 Catatan: yang dicek cuma Release terbaru yang sudah di-publish (bukan draft/pre-release). File .exe dicek ukuran, SHA-256 (kalau ada), dan header-nya sebelum dipasang.
 Kalau repo belum diisi (masih OWNER/REPO), About nampilin "Updates are not set up yet".
@@ -30,6 +31,133 @@ Cara pakai
 - Halaman: Musik (dengan lirik), Pomodoro, To-do, Air minum, Kalender, Widget.
 - Klik ikon tray buat buka Settings.
 - Lirik diambil dari LRCLIB (butuh internet), cuma yang punya lirik sinkron.
+
+Baru di Nara-Island V0.6.3
+- Pengaturan "Minimal notch" dihapus (Settings > General). Pill tertutup sekarang selalu kecil.
+- Auto-shrink: kalau kursor menjauh, island mengecil jadi pill ring status + jam (146x34, tampilannya seperti foto referensi), bukan strip hitam kecil yang kosong lagi. Kursor masuk = balik ke ukuran normal, klik = buka. Kalau tombol Lyric nyala (Lirik di pill + panel lirik) dan ada baris lirik yang jalan, pill tetap menampilkan lirik walau lagi mode mengecil (dulu lirik hilang). Notifikasi dan HUD tetap muncul normal seperti sebelumnya.
+- Ukuran pill diperkecil: normal 164x36 (dulu 190x36), Pomodoro jalan 214x36 (dulu 236), pill lirik 36 px tinggi dan lebar minimalnya 176 (dulu 38 px / 200). Island terbuka, HUD, notifikasi tidak diubah.
+- Maskot: pill saat maskot muncul 140x34 (dulu 200x46) dan gambar maskot diperkecil 78x42 -> 56x30 (rasio sama, animasinya sama).
+- File yang berubah: island.js, island.css, main.js, settings.js, package.json (0.6.3), build.bat, README.md.
+
+Baru di Nara-Island V0.6.2
+- Tombol power (tutup app) pindah dari pojok kiri bawah Home ke sebelah toggle Auto-shrink, satu baris. Klik sekali = siaga (merah, "Keluar?" / "Quit?"), klik lagi = app ditutup. Saat siaga, tulisan toggle Auto-shrink menyusut sebentar jadi switch saja supaya tombol merahnya muat di kolom tengah.
+- Bahasa island sekarang ikut bahasa tampilan Windows. Settings > Island language punya pilihan baru "Auto (system)" (bawaan): sistem Indonesia = island penuh bahasa Indonesia, sistem English / bahasa lain = penuh English. Pilihan manual Indonesia / English tetap ada. Config lama yang masih "id" (nilai bawaan dulu) dipindah ke Auto sekali saja; yang sengaja dipilih English dibiarkan. Bahasa dibaca dari daftar bahasa OS (app.getPreferredSystemLanguages), bukan app.getLocale(), karena build cuma menyertakan en-US sehingga getLocale() selalu en-US di .exe.
+- Sisa teks campuran dirapikan: "Auto-shrink" (Indonesia: "Auto-kecil"), "Todo List" / "Task Done Today" / "Edit Task" di halaman To-do (Indonesia: "Daftar Tugas" / "Tugas selesai hari ini" / "Ubah Tugas"), dan tooltip kecerahan & volume, lirik, ubah ukuran kartu, mute yang dulu selalu satu bahasa. Menu tray (Pengaturan / Keluar) dan notifikasi tes / izin ikut bahasa juga.
+- Belum diterjemahkan: jendela Settings masih English semua (bahasa Settings nggak ikut pilihan Island language).
+- File yang berubah: island.html, island.css, island.js, main.js, settings.js, package.json (0.6.2), build.bat, README.md.
+
+Baru di Nara-Island V0.6.1
+- Tombol tutup app di halaman Home: ikon power di pojok kiri bawah (sejajar titik halaman). Klik sekali = siaga (tombol merah "Keluar?", 2,8 detik), klik lagi = app ditutup. Dua langkah supaya nggak keluar karena salah pencet. Sama dengan "Keluar" di menu tray.
+- Panel kecerahan & volume (halaman Musik) dan panel yang sama di widget (kartu cover) sekarang punya baris dua tombol di bawah bar volume: Battery saver dan Mode pesawat. Menyala = warna tema. Dua tampilan (island + widget) selalu menampilkan keadaan yang sama. Panel island jadi 44 px lebih tinggi, panel widget juga.
+  - Battery saver: cuma bisa diubah waktu laptop pakai baterai (sama seperti Windows), saat dicas / di PC tanpa baterai tombolnya redup. Windows nggak punya API resmi buat menyalakan Battery saver, jadi caranya: ambang "nyala otomatis" di rencana daya aktif (mode baterai) dinaikkan ke 100% lewat powercfg (ESBATTTHRESHOLD) dan rencana daya diterapkan ulang. Dimatikan = ambang dikembalikan ke nilai aslinya (disimpan di config sebagai bsOrig, bawaan Windows 20%). Charger dicolok = nilai asli otomatis dikembalikan, jadi Battery saver nggak ikut menyala di baterai berikutnya (mirip "aktif sampai dicas" di Windows). Statusnya dibaca sys.ps1 (GetSystemPowerStatus) tiap ~1 detik, jadi kalau diubah dari Windows, tombolnya ikut.
+  - Mode pesawat: radio.ps1 (baru) mematikan semua radio yang menyala (Wi-Fi, Bluetooth, seluler, dst.) lewat Windows.Devices.Radios dan mencatat mana yang tadi dimatikan; dimatikan lagi = cuma radio itu yang dinyalakan. Status dibaca tiap panel dibuka (maks 1x per 6 dtk). Dijalankan sebagai proses PowerShell sendiri, bukan di sys.ps1, karena Windows bisa butuh beberapa detik dan akan menahan pembacaan volume/kecerahan. Catatan: ini mematikan radionya, bukan saklar "Airplane mode" internal Windows, jadi tile Mode pesawat di Windows belum tentu ikut menyala. Kalau nggak ada radio sama sekali, tombolnya redup.
+  - Tombol menampilkan keadaan yang diminta langsung setelah diklik; kalau Windows menolak / gagal, tombol balik ke keadaan sebenarnya. Kegagalan tercatat di island.log (baris "battery saver:" dan "radio:").
+- Teknis: preload api.quit / api.quick(k,on) / api.apGet; sys.ps1 mengirim field baru "bs" (1 aktif, 0 mati, -1 nggak terbaca); config baru bsOrig dan apOff; tinggi window 420 -> 440 px dan kanvas kaca (liquid.js SUB) 400 -> 420 px supaya panel yang lebih tinggi + bayangannya muat.
+- Belum diuji di Windows asli: tampilan dan alur tombol diuji di browser headless dengan api palsu, logika main.js diuji dengan powercfg/PowerShell palsu. Pemanggilan powercfg dan Windows.Devices.Radios yang sebenarnya cuma bisa dicoba di laptop. Kalau tombol nggak berefek, kirim isi island.log (Settings > About > Open log).
+- File yang berubah: island.html, island.css, island.js, icons.js, preload.js, main.js, sys.ps1, liquid.js, radio.ps1 (baru), package.json (0.6.1, + radio.ps1 di daftar file), build.bat, README.md.
+
+Baru di Nara-Island V0.6
+- Tombol slider juga ada di widget (kartu cover melayang). Letaknya di kanan baris kontrol (cermin tombol lirik di kiri): ikon slider + panah. Klik: kartu memanjang ke bawah dan menampilkan bar Kecerahan dan Volume, sama seperti panel di halaman Musik. Kalau kartu mepet tepi bawah layar, kartu naik halus supaya panelnya muat. Geser bar, klik bar, scroll = 5%, ikon speaker = mute. Dua panel (island dan kartu) selalu menampilkan nilai yang sama. Selama panel di kartu terbuka, HUD pill nggak muncul.
+- Maskot Home diganti: gadis kimono sakura (foto ke-5), latar hitam dibuang jadi transparan, bagian bawah memudar ke dasar island. Interaksi mouse:
+  - kursor masuk: dia "menoleh" (gambar miring 3D ke arah kursor, pegas halus), pipi merona, ada aura pink, beberapa kelopak dan hati muncul;
+  - kursor bergerak: kemiringan mengikuti kursor; kursor keluar: kembali ke pose awal;
+  - klik: ditekan (gepeng sedikit) lalu memantul, kelopak + hati, dan ucapan muncul di baris sapaan ("Semangat ya! ♡" dst., ikut bahasa Settings). Dielus 5x cepat = malu (pipi merah penuh, goyang, "M-malu tau…!");
+  - tiga kelopak sakura juga selalu melayang pelan. Semua cuma transform/opacity, berhenti saat island tertutup / pindah halaman, dan mati di "Reduce motion". Maskot idle (mascot-peek) tidak berubah.
+- Animasi Brightness diperbaiki. Penyebab (terlihat di video): kecerahan dibaca Windows (WMI) tiap 0,8 dtk, jadi bar diam ~0,8 dtk lalu melompat dalam ~4 frame, berulang. Sekarang:
+  - sys.ps1: Windows memberi tahu lewat event WmiMonitorBrightnessEvent begitu kecerahan berubah (tombol Fn / slider Windows) dan selama berubah (sampai 1,6 dtk setelah perubahan terakhir) kecerahan dibaca tiap ~40 ms (~15 sampel/dtk). Di luar itu tetap hemat (1 dtk sekali; 0,6 dtk kalau event nggak didukung laptop ini). Kalau event gagal dipasang, hanya tercatat di island.log dan polling tetap jalan.
+  - anim.js 1.2.0: preset pegas baru 'glide' (teredam kritis, ±0,4 dtk). HUD kecerahan dan bar slider (island + kartu) meluncur mengejar nilai terbaru, bukan melompat. Lebar bar slider tidak lagi memakai transition CSS (dulu 0,14 dtk linear, tersendat bareng polling), tapi digerakkan pegas; saat digeser tetap langsung ikut kursor.
+  - showHud: kalau HUD kecerahan sudah tampil, sampel baru cuma memperbarui target dan timer (nggak layout ulang tiap sampel).
+  - Uji headless (simulasi 5 langkah kecerahan): cara lama = 44 frame bergerak, lompatan maks 5,5% per frame, diam sampai 36 frame berturut-turut; cara baru = 99 frame bergerak, lompatan maks 0,96% per frame, diam maks 1 frame.
+- Catatan: event WMI dan polling cepat hanya bisa diuji di Windows asli; kalau di laptopmu masih terasa patah, kirim isi island.log (Settings > About > Open log).
+- File yang berubah: island.html, island.css, island.js, anim.js, sys.ps1, mascot.webp (diganti), package.json (0.6.0), build.bat, README.md.
+
+Baru di Nara-Island V0.5.5
+- Kartu cover melayang nggak lagi hilang waktu lagu habis / ganti lagu. Dulu begitu cover lagu lama dikosongkan (lagu ganti), kartu langsung menutup sendiri. Sekarang kartu tetap tampil: cover lama bertahan sampai cover lagu berikutnya ketemu, lalu bertukar dengan animasi (zoom + blur). Judul/artis di kartu ikut lagu baru. Kalau lagu berikutnya belum punya cover dalam 12 detik, kartu tampil dengan ikon not, dan cover masuk sendiri begitu ketemu. Kartu cuma menutup kalau kamu klik covernya atau mematikan Show cover.
+- Cover nggak muncul untuk lagu berjudul 1 huruf (contoh: "M." - Anil Emre Daldal - Topic). Penyebabnya: pencarian cover (iTunes, Deezer, YouTube) menolak semua judul yang kurang dari 2 huruf. Sekarang judul 1 huruf diterima kalau persis sama dan artisnya juga cocok (di YouTube, nama channel-nya wajib artis yang sama supaya nggak salah cover). Percobaan cari cover juga ditambah satu kali lagi (60 detik setelah lagu mulai).
+- Tombol baru di kanan bawah halaman Musik (ikon slider + panah). Klik: island memanjang ke bawah dan menampilkan dua bar, Kecerahan (ikon matahari) dan Volume (ikon speaker). Geser bar atau klik langsung di bar; scroll mouse di atas bar = geser 5%. Ikon speaker = mute / buka mute. Klik tombol lagi (atau pindah halaman / tutup island) untuk menutup panel.
+  - Kecerahan cuma jalan di layar bawaan laptop (WMI), sama seperti pembacaan kecerahan sebelumnya. Di monitor eksternal bar-nya redup dan menampilkan "--".
+  - HUD volume/kecerahan di pill nggak muncul selagi island terbuka (supaya nggak muncul sendiri waktu kamu menggeser bar).
+- Teknis: perintah baru sys:set (vol:<0..1>, br:<0..100>, mute:<0|1>) lewat file perintah ke sys.ps1 (IslandAudio.SetVolume/SetMute, WmiSetBrightness). Tinggi window dinaikkan 320 -> 420 px dan kanvas kaca (liquid.js SUB) 280 -> 400 px supaya panel muat, termasuk di mode Glass Real refraction.
+- File yang berubah: island.js, island.css, island.html, icons.js, liquid.js, main.js, preload.js, sys.ps1, package.json, build.bat, README.md.
+
+Baru di Nara-Island V0.5.4 (perbaikan bug + hemat RAM/CPU/ukuran, semua fitur dan animasi tetap)
+Bug yang diperbaiki
+- Mode reduced-motion Windows (Show animations = off): lensa dock dan putaran matahari HUD nggak pernah dilukis (onFrame dilewati). Sekarang dilukis.
+- Real refraction: kalau konteks WebGL hilang (reset driver, sleep/resume, remote desktop) kaca mati selamanya dan island jadi transparan. Sekarang CSS cadangan langsung menggantikan, lalu kaca dibangun ulang otomatis.
+- Pomodoro: tiap 250 ms seluruh segmen ronde ditulis ulang (DOM baru terus-menerus, transisi warna segmen nggak pernah sempat jalan). Sekarang cuma diubah kalau memang berubah.
+- Bunyi notifikasi: AudioContext dibiarkan hidup selamanya (thread audio nyala terus). Sekarang dihentikan setelah bunyi selesai.
+- Watcher fullscreen (paling berat): handler exit-nya menjadwalkan restart tanpa syarat, sedangkan startFullscreenWatcher selalu mematikan proses yang sedang jalan. Akibatnya, begitu Settings dibuka sekali, terbentuk rantai restart tiap ~2 dtk yang nggak pernah berhenti sampai app ditutup (PowerShell baru + kompilasi C# terus-menerus, dan deteksi fullscreen/Shelf drag bisa nggak sempat bekerja). Sekarang: restart cuma kalau mode Shelf drag berubah, jendela Nara-Island dikenali lewat PID, dan kalau proses mati sendiri dicoba lagi dengan jeda makin lama.
+- Lirik di island: baris lirik yang menyala sekarang cuma menyentuh 2 elemen (dulu semua <p> di-toggle tiap ganti baris).
+Animasi lebih halus
+- Equalizer musik dianimasikan lewat transform (compositor), bukan height (layout ulang 60x per detik selama musik diputar). Dijeda kalau pill/halamannya nggak kelihatan.
+- Daftar lirik di island lebar tetap 236px (= lebar aslinya saat island 720px). Dulu teks seluruh lirik di-layout ulang tiap frame saat island melebar dan ResizeObserver memicu layout paksa tiap frame. Tampilan akhir sama.
+- Mesin pegas (anim.js) nggak lagi membuat objek baru tiap frame; hasil angkanya identik (diuji 16.800 sampel).
+- Kaca Real refraction: nggak ada lagi alokasi per frame (DOMMatrixReadOnly), elemen DOM di-cache, frame capture idle dibatasi ~30 fps tetap rata walau stream-nya sendiri sudah 30 fps.
+Hemat RAM / GPU (Glass mode Real refraction)
+- Capture layar dibatasi 1440x810 (dulu 1920x1080): kaca di-blur shader, jadi selisihnya nyaris nggak kelihatan, tapi frame pool + tekstur video ~44% lebih kecil. Mau lebih tajam/lebih hemat: ubah CAP di bagian atas liquid.js (1920x1080 = cara lama, 1280x720 = paling hemat).
+- Frame rate capture ikut aktivitas: 60 fps saat island terbuka / kartu / animasi, 30 fps saat pill diam (ubah FPS di liquid.js).
+- Kanvas WebGL cuma seukuran area island (800x280) selama kartu cover tertutup, dulu selalu selebar layar (~60% lebih kecil). Melebar penuh hanya saat kartu cover terbuka.
+- Saat kartu terbuka, shader cuma menggambar kotak island + kotak kartu (scissor), bukan seluruh layar. Efek kaca/refraksi/lensa tetap sama.
+- Kalau ada yang aneh: di liquid.js set SUBCANVAS=false dan/atau SCISSOR=false untuk balik ke cara lama.
+Hemat CPU
+- sys.ps1: dulu tiap 80 ms (12,5x per detik) membuat hashtable + ConvertTo-Json walau nggak ada yang berubah. Sekarang JSON cuma dibuat kalau ada nilai berubah (isinya sama persis). Query WMI kecerahan nggak lagi diulang tiap 0,8 dtk di layar yang nggak punya data kecerahan.
+- fullscreen.ps1: loop 40 ms diganti 50 ms (cek fullscreen tetap ~250 ms), dan kalau Shelf drag dimatikan jadi 250 ms saja.
+- Jadwal sholat dan jam dunia di-cache (dulu dihitung ulang 3-4x per render, tiap detik).
+- Pomodoro dan bar progres: render ulang sekali per detik, bukan 4x.
+- Config disimpan ke disk dengan penundaan 350 ms (dulu tulis sinkron tiap perubahan), dibilas saat keluar.
+- Pelacak oklusi native Chromium dimatikan (overlay selalu di atas, nggak butuh).
+Ukuran file
+- mascot / mascot-peek / water-anim jadi WebP lossless: 676 KB menjadi 469 KB, piksel identik.
+- electronLanguages = en-US: file bahasa Chromium yang nggak dipakai nggak ikut masuk installer.
+- CSS mati dibuang (blur 42px yang selalu ketimpa, sheen, jelly, @property ganda).
+
+Baru di Nara-Island V0.5.3
+- Kartu di halaman Home sekarang bisa diedit dan diganti. Tiga kartu (Fokus, Tugas, Air minum) cuma isi awal. Tiap kartu bisa diganti dengan: Fokus (timer), Tugas berikutnya, Air minum, Minggu ini, Sholat berikutnya, Fokus hari ini, Jam dunia, Baterai, Bulan, Hitung mundur, atau Kosong (kartunya hilang).
+  - Di island: klik tombol pensil di samping Auto-shrink (jadi centang kalau lagi mode edit), klik kartu yang mau diganti, lalu pilih isinya dari daftar (bisa discroll). Kalau kartu itu sudah dipakai di slot lain, posisinya ditukar. Klik centang buat selesai.
+  - Di Settings: Widgets > Home cards. Pilih Card 1 / 2 / 3, lalu klik kartunya (gaya sama seperti Choose widgets).
+  - Klik kartu (di luar mode edit): Fokus = mulai/jeda, Air = +1 gelas, Tugas = ke To-do, Minggu ini = ke Kalender, Fokus hari ini = ke Pomodoro, sisanya = ke halaman Widget.
+- Tema Custom: ada pilihan gaya, Solid / Two colors / Gradient (Settings > General > Theme > Custom).
+  - Solid: warna 1 + putih (sama seperti sebelumnya).
+  - Two colors: pilih Color 1 dan Color 2 sendiri. Warna 2 dipakai di semua tempat yang tadinya putih (bar, teks gradasi, titik jam dunia) dan di hari weekend kalender/widget.
+  - Gradient: Color 1 ke Color 2 juga dipakai sebagai gradasi di tombol dan ikon kartu Home, saklar, tanggal hari ini, centang to-do, dan segmen pomodoro.
+  - Ada pratinjau yang ikut bergerak waktu wheel digeser. Warna gelap terbaca paling bagus di tombol (ikon di atasnya putih).
+- Teknis: config baru homeCards, customMode, customColor2 (divalidasi di main.js). Jarak antar kolom di Home dikecilkan 12 px -> 8 px supaya tombol pensil muat.
+- File yang berubah: island.js, island.css, island.html, widgets.js, settings.js, settings.css, icons.js, main.js, package.json, build.bat, README.md.
+
+Baru di Nara-Island V0.5.2
+- Notifikasi minum baru (seperti foto referensi): banner dengan logo animasi, judul "Waktunya Minum" (English: "Time to Drink"), sisa target, tombol Tunda (ingatkan lagi 10 menit) dan Sudah (tambah satu gelas). Muncul di pill, atau jatuh dari atas kalau island lagi terbuka; hilang sendiri setelah 30 detik. Tes dari Settings > Water > Test reminder.
+- Logo air sekarang animasi dari video (karakter chibi dengan botol, latar kotak-kotaknya sudah dibuang jadi transparan, 6 frame di water-anim.png). Dipakai di banner minum, halaman Air, dan kartu Air di Home. Ikon kecil di tab dock tetap garis.
+- Cover album: pencocokan judul sekarang mengenali huruf non-Latin (dulu Korea/Jepang/Arab selalu gagal), ada pencarian iTunes toko Indonesia, lalu cadangan terakhir thumbnail YouTube yang judulnya sama (video Topic = cover album asli). Kalau belum ketemu dicoba lagi 9 dtk dan 25 dtk kemudian. Pembaca thumbnail Windows juga tidak lagi menolak stream yang melaporkan Size 0 dan mencoba lebih lama. Log (Settings > About) mencatat "cover yt: ..." kalau jalur YouTube dipakai.
+- Halaman Shelf (halaman terakhir di dock): taruh file/folder dengan menariknya ke island (island terbuka sendiri ke Shelf kalau file ditarik ke tengah-atas layar; matikan di Settings > Shelf). Cuma jalurnya yang disimpan. Klik tile = buka, klik kanan = salin file (tinggal Paste), tarik tile keluar = pakai di aplikasi lain, tombol x di sudut = keluarkan dari Shelf, Select = pilih banyak (Copy / Remove), Clear all (tekan dua kali). Maksimal 40 item.
+- Teknis: fullscreen.ps1 sekarang juga melapor tombol kiri mouse (loop 40 ms) supaya window bisa dibuat menerima drop hanya selama file ditarik ke area island.
+- File yang berubah: island.js, island.css, island.html, main.js, preload.js, icons.js, settings.js, fullscreen.ps1, media.ps1, package.json, build.bat, README.md, water-anim.png (baru).
+
+Baru di Nara-Island V0.5.1
+- Fix layar kedip waktu air ditambah (juga waktu centang to-do, ubah pengaturan, dll). Penyebab: renderPages() ikut dipanggil tiap config berubah, dan halaman aktif ikut dianimasikan masuk lagi dari transparan (opacity 0 -> 1). Sekarang animasi masuk halaman cuma jalan kalau halamannya memang ganti. Gauge bulat di halaman Air langsung terisi dari nilai lama ke nilai baru (0,5 dtk, dulu 0,7 dtk), tanpa kedip.
+- Notifikasi Windows: lonceng sekarang goyang (berayun lalu mereda) plus gelombang tipis keluar dari lingkaran lonceng, baik di pill maupun di banner saat island terbuka. Warna lonceng dan lingkarannya ikut Theme (Blue / Red / Pink / Custom). "Reduce motion" Windows mematikan goyangannya.
+- Animasi Charger Plugged: pill melebar, ikon baterai muncul membal lalu terisi sampai level sekarang (ada kilau lewat), petir menyala dan berdenyut, teks "Charger Plugged" + persen baterai menyusul dari kiri, glow hijau berdenyut dua kali. Dicabut: "Charger Unplugged" dengan baterai putih yang menyusut dari penuh ke level sekarang (merah kalau <= 20%), tanpa glow hijau. Teks di Bahasa Indonesia dan English sama-sama "Charger Plugged" / "Charger Unplugged".
+- Tombol lirik (ikon kutip) di halaman Musik sekarang juga membuka/menutup panel lirik di kartu cover (widget melayang), satu saklar dengan tombol lirik di kartu. Sebelumnya cuma island yang ikut, panel lirik kartu tetap terbuka. Kartu yang baru dibuka juga langsung mengikuti status tombol lirik.
+- File yang berubah: island.js, island.css, island.html, package.json, build.bat, README.md.
+
+Baru di Nara-Island V0.5 (remix dari Shuzu Island v5.2.3.fix)
+- Ganti nama: Shuzu Island -> Nara-Island (nama app, installer/portable, tray, About, appId com.nara.island, versi 0.5.0). Karena nama berubah, folder data app juga baru; saat pertama jalan, pengaturan lama dari Shuzu Island disalin otomatis kalau ada. Entri "Start with Windows" sekarang bernama NaraIsland (kalau Shuzu Island lama masih terpasang dan autostart-nya nyala, matikan dulu supaya nggak ada dua island).
+- Maskot baru: mascot.png sekarang gadis chibi yang lagi tidur di atas bantal kucing (dipakai di halaman Home), latar hitam sudah dibuang jadi transparan, tetap napas pelan.
+- Maskot idle gaya video: kalau idle lama dan nggak ada lagu, pill melebar sedikit (200x46) dan maskot mengintip dari tepi bawah pill. Urutannya sama seperti video: kebangun -> kaget -> senang -> penasaran -> ketiduran (zzz) -> turun ngumpet -> jeda sebentar -> muncul lagi, siklus 8,35 dtk. Gambarnya sprite 9 frame (mascot-peek.png) yang digeser pakai CSS steps(), jadi ringan; animasi cuma jalan saat pill maskot tampil. Pengaturan Mascot dan "Mascot shows after" di Settings tetap berlaku. "Reduce motion" Windows: berhenti di satu frame.
+- Kartu cover + panel lirik sekarang SATU kartu nyambung (seperti foto referensi): nggak ada celah 12 px dan dua kotak terpisah lagi. Latar, kaca, tepi, dan bayangan digambar satu permukaan (#cvSurf) selebar kartu + panel lirik, jadi satu sudut bulat di keempat sisi luar. Panel lirik membuka/menutup dengan permukaan yang melebar/menyempit bareng. Warna cover, mode hitam, Glass, dan Real refraction (satu kotak shader, dulu dua) semuanya ikut. Waktu ditarik buat ubah ukuran, permukaan ikut langsung (nggak ketinggalan).
+- File yang berubah: island.html, island.css, island.js, liquid.js, main.js, settings.js, package.json, build.bat, README.md, mascot.png (baru), mascot-peek.png (baru).
+
+Baru di v5.2.3.fix
+- Fix island GETER kiri/kanan saat kartu cover dibuka/ditutup (bug di video). Penyebab: window island berganti lebar 840px <-> selebar layar tiap kartu dibuka/ditutup. Windows menampilkan frame lama yang menempel di sudut kiri-atas window baru sampai layout baru selesai digambar, jadi island loncat ke kiri (kartu dibuka, terpotong tepi layar) atau ke kanan (kartu ditutup, terpotong tepi window sempit) selama beberapa frame, lalu balik ke tengah. Terlihat di video: t=0,9 dan 7,95 dtk (loncat kiri, sesaat sebelum kartu muncul) dan t=6,95 dtk (loncat kanan, kartu ditutup).
+- Sekarang LEBAR window nggak pernah berubah. Window selalu selebar layar (1px lebih kecil tiap sisi, tetap di tengah, area transparan tetap tembus klik), yang berubah cuma TINGGI (tinggi normal -> setinggi layar buat kartu). Window tumbuh/menyusut ke bawah dengan sudut kiri-atas tetap dan island menempel di atas, jadi nggak ada yang bergeser. Dites: x dan lebar window konstan di semua urutan buka/tutup, skala 80-150%, dan monitor kedua/kiri; versi lama berubah-ubah.
+- Kartu cover juga nggak lagi muncul terpotong di tepi kiri lalu meluncur (pengaman 700 ms di v5.2.3 dihapus). Kartu baru tampil setelah window benar-benar setinggi layar; resize yang terlewat ditangkap polling 50 ms, setBounds dicek ulang sampai 5x, pengaman terakhir 4 dtk. Kartu disembunyikan selama window belum setinggi layar. Menutup kartu saat masih menunggu nggak memainkan animasi keluar.
+- Konsekuensi: window island sekarang selalu selebar layar (tinggi 320px), jadi kanvas Liquid Glass ~1,8x lebih lebar dari sebelumnya (pixel transparan saja, shader langsung berhenti di luar bentuk island).
+- Log (Settings > About > buka log): baris "wide:" dan "card:" mencatat permintaan ubah ukuran, berapa ms sampai kartu tampil, ukuran window/layar, dan posisi kartu. Kalau masih ada yang aneh, kirim isi log itu.
+- File yang berubah: island.js, island.css, main.js, preload.js, README.md.
+
+Baru di v5.2.3
+- Fix animasi kartu cover (bug di video): kartu dulu langsung diposisikan dan dianimasikan saat window island masih 840px, sementara window baru melebar selebar layar beberapa saat kemudian (IPC asinkron). Hasilnya kartu muncul terpotong di tepi kiri lalu meluncur ke posisinya. Sekarang kartu menunggu window benar-benar melebar (event resize + 2 frame, batas tunggu 0,7 detik), baru diposisikan dan jatuh dari bawah island seperti biasa.
+- Real refraction jadi REAL-TIME: layar di belakang island dibuka sebagai aliran video (getUserMedia desktop, maks 1920x1080, 60 fps) dan tiap frame baru langsung jadi tekstur shader, jadi kaca ikut bergerak bareng video, jendela, atau wallpaper di belakangnya. Selama nyala lebih berat di GPU dan RAM (tutup island = ~30 fps). Berhenti otomatis kalau Glass/Real refraction dimatikan atau island disembunyikan karena fullscreen. Kalau aliran gagal dibuka, otomatis balik ke tangkapan layar berkala (cara lama). Sekalian menutup bug tekstur basi: dulu tangkapan hanya seukuran window sehingga bergeser/melar waktu window melebar; sekarang pemetaan memakai layar penuh + posisi window.
+- Tombol lirik (ikon kutip) di kartu cover sekarang juga jadi saklar Cover colors, sama seperti tombol lirik di halaman Musik: pencet = panel lirik kartu terbuka dan warna cover nyala, pencet lagi = tertutup dan hitam polos. Toggle Cover colors di Settings tetap saklar utama.
 
 Baru di v5.2 (kartu cover)
 - Bingkai: kartu sekarang satu bingkai besar bersudut bulat (gaya kartu media iPhone). Cover duduk di dalam dengan jarak kiri-kanan, lalu judul, artis, lirik kecil, durasi, dan kontrol, semuanya di dalam bingkai yang sama. Di mode Glass bingkainya kaca bening (Real refraction: satu kotak shader, dulu dua).
